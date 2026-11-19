@@ -1,0 +1,12 @@
+@if (service.state(); as s) {
+  <div class="modal-scrim" (click)="service.answer(false)">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" (click)="$event.stopPropagation()">
+      <h2 id="cd-title">{{ s.title }}</h2>
+      <p>{{ s.message }}</p>
+      <div class="factions">
+        <button class="btn" type="button" (click)="service.answer(false)">Cancel</button>
+        <button class="btn solid" type="button" (click)="service.answer(true)">{{ s.confirmLabel }}</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,52 @@
+<div class="row between rv" style="margin-bottom: 22px">
+  <div>
+    <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Departments</h2>
+    <p class="muted" style="margin: 4px 0 0">{{ departmentService.departments().length }} departments</p>
+  </div>
+  <button class="btn solid" type="button" (click)="openNew()">Add department</button>
+</div>
+
+@if (formOpen()) {
+  <form class="plate" style="margin-bottom: 24px" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>{{ editing() ? 'Edit department' : 'New department' }}</h3>
+    <div class="fgrid mt">
+      <div class="fgroup">
+        <label class="flabel" for="d-name">Name</label>
+        <input id="d-name" class="field" type="text" formControlName="name" [class.invalid]="invalid('name')" />
+        @if (invalid('name')) { <span class="ferr">Enter the department name.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="d-desc">Description</label>
+        <input id="d-desc" class="field" type="text" formControlName="description" [class.invalid]="invalid('description')" />
+        @if (invalid('description')) { <span class="ferr">Add a short description.</span> }
+      </div>
+    </div>
+    <div class="factions">
+      <button class="btn solid" type="submit">Save</button>
+      <button class="btn" type="button" (click)="close()">Cancel</button>
+    </div>
+  </form>
+}
+
+<div class="tplate rv">
+  <table class="tbl">
+    <thead><tr><th>Name</th><th>Description</th><th>Courses</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      @for (d of departmentService.departments(); track d.id) {
+        <tr>
+          <td><b>{{ d.name }}</b></td>
+          <td class="muted">{{ d.description }}</td>
+          <td>{{ count(d.id) }}</td>
+          <td>
+            <div class="acts-cell">
+              <button class="btn small" type="button" (click)="openEdit(d)">Edit</button>
+              <button class="btn small danger" type="button" (click)="remove(d)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4" class="tbl-empty">No departments yet.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

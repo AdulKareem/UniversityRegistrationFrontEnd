@@ -1,0 +1,84 @@
+<div class="row between rv" style="margin-bottom: 22px">
+  <div>
+    <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Sections</h2>
+    <p class="muted" style="margin: 4px 0 0">Instructors, schedules and capacities</p>
+  </div>
+  <div class="row">
+    <select class="field" style="width: 240px" aria-label="Filter by course" [value]="filter()" (change)="filter.set($any($event.target).value)">
+      <option value="">All courses</option>
+      @for (c of courseService.courses(); track c.id) { <option [value]="c.id">{{ c.code }} - {{ c.name }}</option> }
+    </select>
+    <button class="btn solid" type="button" (click)="openNew()">Add section</button>
+  </div>
+</div>
+
+@if (formOpen()) {
+  <form class="plate" style="margin-bottom: 24px" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>{{ editing() ? 'Edit section' : 'New section' }}</h3>
+    <div class="fgrid mt">
+      <div class="fgroup full">
+        <label class="flabel" for="s-course">Course</label>
+        <select id="s-course" class="field" formControlName="courseId" [class.invalid]="invalid('courseId')">
+          <option [ngValue]="0">Choose a course</option>
+          @for (c of courseService.courses(); track c.id) { <option [ngValue]="c.id">{{ c.code }} - {{ c.name }}</option> }
+        </select>
+        @if (invalid('courseId')) { <span class="ferr">Choose a course.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="s-name">Section name</label>
+        <input id="s-name" class="field" type="text" formControlName="name" placeholder="Section A" [class.invalid]="invalid('name')" />
+        @if (invalid('name')) { <span class="ferr">Enter a section name.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="s-cap">Capacity</label>
+        <input id="s-cap" class="field" type="number" min="1" formControlName="capacity" [class.invalid]="invalid('capacity')" />
+        @if (invalid('capacity')) { <span class="ferr">Use a number from 1 to 500.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="s-inst">Instructor</label>
+        <input id="s-inst" class="field" type="text" formControlName="instructor" [class.invalid]="invalid('instructor')" />
+        @if (invalid('instructor')) { <span class="ferr">Enter the instructor's name.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="s-sched">Schedule</label>
+        <input id="s-sched" class="field" type="text" formControlName="schedule" placeholder="Sun & Tue 09:00-10:30" [class.invalid]="invalid('schedule')" />
+        @if (invalid('schedule')) { <span class="ferr">Enter the schedule.</span> }
+      </div>
+    </div>
+    <div class="factions">
+      <button class="btn solid" type="submit">Save</button>
+      <button class="btn" type="button" (click)="close()">Cancel</button>
+    </div>
+  </form>
+}
+
+<div class="tplate rv">
+  <table class="tbl">
+    <thead><tr><th>Course</th><th>Section</th><th>Instructor</th><th>Schedule</th><th>Seats</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      @for (r of rows(); track r.section.id) {
+        <tr>
+          <td><span class="ccode">{{ r.course?.code ?? '?' }}</span></td>
+          <td>{{ r.section.name }}</td>
+          <td>{{ r.section.instructor }}</td>
+          <td>{{ r.section.schedule }}</td>
+          <td>
+            @if (sectionService.seatsLeft(r.section) === 0) {
+              <span class="badge full"><i></i>Full {{ r.section.enrolled }}/{{ r.section.capacity }}</span>
+            } @else {
+              <span class="badge ok"><i></i>{{ r.section.enrolled }}/{{ r.section.capacity }}</span>
+            }
+          </td>
+          <td>
+            <div class="acts-cell">
+              <button class="btn small" type="button" (click)="openEdit(r.section)">Edit</button>
+              <button class="btn small danger" type="button" (click)="remove(r.section)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="tbl-empty">No sections found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,119 @@
+<section class="hero">
+  <div class="shell">
+    <span class="pill rv"><b>Open</b> Course registration is now open</span>
+    <h1 class="rv d1">Find your courses. Register in minutes.</h1>
+    <p class="sub rv d2">Browse every department, compare sections and seats, and confirm your registration online, all in one place.</p>
+
+    <form class="search rv d2" (submit)="search($event)" role="search">
+      <input
+        class="field"
+        type="search"
+        name="q"
+        placeholder="Search by course name or code"
+        aria-label="Search courses"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+      <button class="btn solid" type="submit">Search</button>
+    </form>
+
+    <div class="acts rv d3">
+      <a class="btn" routerLink="/courses">Browse all courses</a>
+      <a class="btn" routerLink="/register-student">Register as a student</a>
+    </div>
+
+    <div class="stage rv d3" aria-hidden="true">
+      @for (c of slabs(); track c.courseid; let i = $index) {
+        <div [class]="'slab s' + (i + 1)">
+          <span class="src"><i class="dot" [style.background]="dots[i]"></i>{{ c.coursecode }}</span>
+          <p>{{ c.coursename }}</p>
+        </div>
+      }
+      @if (spotlight(); as s) {
+        <div class="core">
+          <span class="lab">Featured course</span>
+          <h3>{{ s.course.coursename }}</h3>
+          <div class="meter"><i [style.width.%]="s.percent"></i></div>
+          <div class="row"><span>Seats left</span><b>{{ s.seats }}</b></div>
+          <div class="row"><span>Credit hours</span><b>{{ s.course.credithours }}</b></div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- departments -->
+<section class="pad" id="departments">
+  <div class="shell center">
+    <span class="eyebrow rv">Departments</span>
+    <h2 class="h2 rv">Start from the field you study.</h2>
+    <p class="lede rv d1">Open a department to see what it offers, then jump straight to its courses.</p>
+    <p class="hint rv d1">Click a panel to open it.</p>
+  </div>
+  <div class="shell">
+    <div class="slabrow rv" id="slabrow">
+      @for (d of departments(); track d.id; let i = $index) {
+        <div
+          class="stave"
+          role="button"
+          tabindex="0"
+          [class.open]="active() === i"
+          [attr.aria-expanded]="active() === i"
+          (click)="active.set(i)"
+          (keydown.enter)="active.set(i)"
+          (keydown.space)="active.set(i); $event.preventDefault()"
+        >
+          <div class="spine"><span class="pip" [class]="'pip ' + d.tone"></span><span class="st">{{ d.name }}</span></div>
+          <div class="bodywrap">
+            <div class="body">
+              <div class="tile" [class]="'tile ' + d.tone">
+                <svg viewBox="0 0 24 24"><path [attr.d]="d.icon" /></svg>
+              </div>
+              <h3>{{ d.name }}</h3>
+              <p>{{ d.description }}</p>
+              <p class="proof"><b>{{ count(d.id) }} courses</b> available this term.</p>
+              <a class="btn solid small go" [routerLink]="['/courses']" [queryParams]="{ department: d.id }">Browse courses</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- how it works -->
+<section class="pad" id="how">
+  <div class="shell center">
+    <span class="eyebrow rv">How it works</span>
+    <h2 class="h2 rv">Three steps, then you are in.</h2>
+  </div>
+  <div class="shell">
+    <div class="track">
+      @for (s of steps; track s.n; let i = $index) {
+        <div class="step rv" [class]="'step rv d' + i">
+          <div class="disc">{{ s.n }}</div>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- stats -->
+<section class="pad-s">
+  <div class="shell">
+    <div class="statplate rv">
+      <div class="stat"><b [appCountUp]="courseCount()">0</b><span>courses in the catalogue</span></div>
+      <div class="stat"><b [appCountUp]="departmentCount()">0</b><span>academic departments</span></div>
+      <div class="stat"><b [appCountUp]="seatsOpen()">0</b><span>seats open right now</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- featured courses -->
+<section class="pad" id="featured">
+  <div class="shell">
+    <div class="row between">
+      <div>
+        <span class="eyebrow rv">Featured

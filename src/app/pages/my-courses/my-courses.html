@@ -1,0 +1,73 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <span class="eyebrow rv">My courses</span>
+    <h1 class="rv d1">Your registrations.</h1>
+    @if (students.current(); as st) {
+      <p class="lede rv d2">{{ st.name }} &middot; ID {{ st.universityId }} &middot; {{ st.major }}</p>
+    }
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell">
+    @if (students.current()) {
+      <div class="row between rv" style="margin-bottom: 22px">
+        <span class="badge">{{ activeCredits() }} active credit hours</span>
+        <button class="btn small" type="button" (click)="switchStudent()">Not you? Switch student</button>
+      </div>
+
+      @for (r of rows(); track r.reg.id) {
+        <div class="plate rv" style="margin-bottom: 18px">
+          <div class="row between">
+            <div class="row">
+              <span class="ccode">{{ r.course!.code }}</span>
+              @if (r.reg.status === 'Active') {
+                <span class="badge ok"><i></i>Active</span>
+              } @else {
+                <span class="badge full"><i></i>Cancelled</span>
+              }
+            </div>
+            <div class="row">
+              <button class="btn small" type="button" [attr.aria-expanded]="expanded() === r.reg.id" (click)="toggle(r.reg.id)">
+                {{ expanded() === r.reg.id ? 'Hide details' : 'View details' }}
+              </button>
+              @if (r.reg.status === 'Active') {
+                <button class="btn small danger" type="button" (click)="cancel(r.reg.id, r.course!.name)">Cancel</button>
+              }
+            </div>
+          </div>
+          <h3 style="font-size: 1.35rem; margin: 14px 0 6px">{{ r.course!.name }}</h3>
+          <p class="muted">{{ r.section!.name }} &middot; {{ r.section!.instructor }} &middot; {{ r.section!.schedule }} &middot; {{ r.course!.creditHours }} credit hours</p>
+
+          @if (expanded() === r.reg.id) {
+            <dl class="kv mt">
+              <dt>Registration no.</dt><dd>#{{ r.reg.id }}</dd>
+              <dt>Registered on</dt><dd>{{ r.reg.date }}</dd>
+              <dt>Status</dt><dd>{{ r.reg.status }}</dd>
+              <dt>Section capacity</dt><dd>{{ r.section!.capacity }} seats</dd>
+            </dl>
+          }
+        </div>
+      } @empty {
+        <div class="empty rv">
+          <h3>You have no registrations yet</h3>
+          <p>Browse the catalogue, pick a section and confirm your registration. It will show up here.</p>
+          <a class="btn solid" routerLink="/courses">Browse courses</a>
+        </div>
+      }
+    } @else {
+      <div class="plate rv" style="max-width: 620px">
+        <h2>Find your registrations</h2>
+        <p>Enter the university ID you registered with, or create a student record first.</p>
+        <form class="form" style="justify-content: flex-start" (submit)="lookup($event, uid)">
+          <input #uid class="field" type="text" inputmode="numeric" placeholder="University ID" aria-label="University ID" />
+          <button class="btn solid" type="submit">Show my courses</button>
+        </form>
+        @if (lookupError()) { <p class="ferr" style="margin-top: 12px">{{ lookupError() }}</p> }
+        <div class="factions">
+          <a class="btn" routerLink="/register-student">Register as a student</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>

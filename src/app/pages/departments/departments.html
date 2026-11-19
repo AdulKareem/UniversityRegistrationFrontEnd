@@ -1,0 +1,29 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <span class="eyebrow rv">Departments</span>
+    <h1 class="rv d1">Choose a department.</h1>
+    <p class="lede rv d2">Each department lists its own courses, sections and instructors.</p>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell">
+    <div class="grid c3">
+      @for (d of departmentService.departments(); track d.id; let i = $index) {
+        <a class="plate deptcard rv" [class]="'plate deptcard rv d' + (i % 3)" [routerLink]="['/courses']" [queryParams]="{ department: d.id }">
+          <div class="tile" [class]="'tile ' + d.tone">
+            <svg viewBox="0 0 24 24"><path [attr.d]="d.icon" /></svg>
+          </div>
+          <h3>{{ d.name }}</h3>
+          <p>{{ d.description }}</p>
+          <div class="meta">{{ count(d.id) }} {{ count(d.id) === 1 ? 'course' : 'courses' }}</div>
+        </a>
+      } @empty {
+        <div class="empty" style="grid-column: 1 / -1">
+          <h3>No departments yet</h3>
+          <p>Departments added by the administrator will appear here.</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>

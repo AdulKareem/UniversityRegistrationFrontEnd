@@ -1,0 +1,41 @@
+<header class="top" id="top" [class.stuck]="stuck()">
+  <div class="shell bar">
+    <a class="brand" routerLink="/"><span class="mark" aria-hidden="true"></span>{{ site.name }}</a>
+
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/courses" routerLinkActive="active">Courses</a>
+      <a routerLink="/departments" routerLinkActive="active">Departments</a>
+      <a routerLink="/my-courses" routerLinkActive="active">My courses</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    </nav>
+
+    <a class="btn solid" routerLink="/register-student">Register</a>
+
+    <button
+      class="burger"
+      type="button"
+      aria-controls="drawer"
+      [attr.aria-label]="open() ? 'Close menu' : 'Open menu'"
+      [attr.aria-expanded]="open()"
+      (click)="setOpen(!open())"
+    >
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="scrim" [class.on]="open()" (click)="setOpen(false)"></div>
+
+<aside class="drawer" id="drawer" [class.on]="open()" aria-label="Menu">
+  <span class="dtag">Menu</span>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+  <a routerLink="/courses" routerLinkActive="active">Courses</a>
+  <a routerLink="/departments" routerLinkActive="active">Departments</a>
+  <a routerLink="/my-courses" routerLinkActive="active">My courses</a>
+  <a routerLink="/about" routerLinkActive="active">About</a>
+  <a routerLink="/contact" routerLinkActive="active">Contact</a>
+  <a class="btn solid" routerLink="/register-student">Register</a>
+  <a routerLink="/admin/login">Admin login</a>
+</aside>

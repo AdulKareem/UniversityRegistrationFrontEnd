@@ -1,0 +1,44 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <span class="eyebrow rv">About</span>
+    <h1 class="rv d1">Registration without the queue.</h1>
+    <p class="lede rv d2">{{ site.fullName }} lets students browse the catalogue, compare sections and register online, while administrators keep courses, sections and seats up to date.</p>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell">
+    <div class="grid c3">
+      <article class="plate rv">
+        <div class="tile t-jade" style="margin-bottom: 16px"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h11" /><circle cx="19" cy="17" r="2.4" /></svg></div>
+        <h3>For students</h3>
+        <p>See every course with its code, credit hours, sections, instructors, schedules and the seats left, then register in a few clicks.</p>
+      </article>
+      <article class="plate rv d1">
+        <div class="tile t-coral" style="margin-bottom: 16px"><svg viewBox="0 0 24 24"><path d="M5 19V10M12 19V5M19 19v-6" /><path d="M3 21h18" /></svg></div>
+        <h3>For administrators</h3>
+        <p>Manage departments, courses, sections, students and registrations, and follow the numbers on a live dashboard.</p>
+      </article>
+      <article class="plate rv d2">
+        <div class="tile t-sky" style="margin-bottom: 16px"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M8 4v16" /></svg></div>
+        <h3>Always accurate</h3>
+        <p>Seats are checked before every registration, full sections are closed automatically and cancelling releases the seat at once.</p>
+      </article>
+    </div>
+
+    <div class="statplate rv mt">
+      <div class="stat"><b [appCountUp]="departments.departments().length">0</b><span>academic departments</span></div>
+      <div class="stat"><b [appCountUp]="courses.courses().length">0</b><span>courses in the catalogue</span></div>
+      <div class="stat"><b [appCountUp]="3" suffix=" steps">0</b><span>from browsing to registered</span></div>
+    </div>
+
+    <div class="close-plate rv mt">
+      <h2>Questions about registration?</h2>
+      <p class="lede">The registrar's office will gladly help you pick the right sections.</p>
+      <div class="acts">
+        <a class="btn solid" routerLink="/contact">Contact us</a>
+        <a class="btn" routerLink="/courses">Browse courses</a>
+      </div>
+    </div>
+  </div>
+</section>

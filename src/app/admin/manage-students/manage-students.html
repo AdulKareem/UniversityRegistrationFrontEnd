@@ -1,0 +1,66 @@
+<div class="row between rv" style="margin-bottom: 22px">
+  <div>
+    <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Students</h2>
+    <p class="muted" style="margin: 4px 0 0">{{ rows().length }} of {{ studentService.students().length }} students</p>
+  </div>
+  <input class="field" style="width: 260px" type="search" placeholder="Name, ID or email" aria-label="Search students" [value]="q()" (input)="q.set($any($event.target).value)" />
+</div>
+
+@if (editing() !== null) {
+  <form class="plate" style="margin-bottom: 24px" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>Edit student</h3>
+    <div class="fgrid mt">
+      <div class="fgroup">
+        <label class="flabel" for="st-name">Full name</label>
+        <input id="st-name" class="field" type="text" formControlName="name" [class.invalid]="invalid('name')" />
+        @if (invalid('name')) { <span class="ferr">Enter the full name.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="st-id">University ID</label>
+        <input id="st-id" class="field" type="text" formControlName="universityId" [class.invalid]="invalid('universityId')" />
+        @if (invalid('universityId')) { <span class="ferr">Use 6 to 12 digits.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="st-email">Email</label>
+        <input id="st-email" class="field" type="email" formControlName="email" [class.invalid]="invalid('email')" />
+        @if (invalid('email')) { <span class="ferr">Enter a valid email.</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="st-major">Major</label>
+        <select id="st-major" class="field" formControlName="major" [class.invalid]="invalid('major')">
+          <option value="">Choose a major</option>
+          @for (d of departments.departments(); track d.id) { <option [value]="d.name">{{ d.name }}</option> }
+        </select>
+        @if (invalid('major')) { <span class="ferr">Choose a major.</span> }
+      </div>
+    </div>
+    <div class="factions">
+      <button class="btn solid" type="submit">Save changes</button>
+      <button class="btn" type="button" (click)="close()">Cancel</button>
+    </div>
+  </form>
+}
+
+<div class="tplate rv">
+  <table class="tbl">
+    <thead><tr><th>Name</th><th>University ID</th><th>Email</th><th>Major</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      @for (s of rows(); track s.id) {
+        <tr>
+          <td><b>{{ s.name }}</b></td>
+          <td>{{ s.universityId }}</td>
+          <td>{{ s.email }}</td>
+          <td>{{ s.major }}</td>
+          <td>
+            <div class="acts-cell">
+              <button class="btn small" type="button" (click)="openEdit(s)">View / edit</button>
+              <button class="btn small danger" type="button" (click)="remove(s)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="tbl-empty">No students found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

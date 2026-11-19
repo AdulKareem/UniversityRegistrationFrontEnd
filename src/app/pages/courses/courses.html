@@ -1,0 +1,70 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <span class="eyebrow rv">Course catalogue</span>
+    <h1 class="rv d1">{{ activeDepartment()?.name ?? 'All courses' }}</h1>
+    <p class="lede rv d2">
+      {{ activeDepartment()?.description ?? 'Search by name or code, then filter by department and credit hours.' }}
+    </p>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell">
+    <div class="toolbar rv">
+      <div class="fgroup">
+        <label class="flabel" for="q">Search</label>
+        <input id="q" class="field" type="search" placeholder="Course name or code" [value]="q()" (input)="q.set(value($event))" />
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="dept">Department</label>
+        <select id="dept" class="field" [value]="department()" (change)="department.set(value($event))">
+          <option value="">All departments</option>
+          @for (d of departmentService.departments(); track d.id) {
+            <option [value]="d.id" [selected]="department() === '' + d.id">{{ d.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="credits">Credit hours</label>
+        <select id="credits" class="field" [value]="credits()" (change)="credits.set(value($event))">
+          <option value="">Any</option>
+          @for (c of creditOptions(); track c) {
+            <option [value]="c" [selected]="credits() === '' + c">{{ c }}</option>
+          }
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="sort">Sort by</label>
+        <select id="sort" class="field" [value]="sort()" (change)="sort.set(value($event))">
+          <option value="name" [selected]="sort() === 'name'">Course name</option>
+          <option value="code" [selected]="sort() === 'code'">Course code</option>
+        </select>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="muted rv" aria-live="polite">Loading courses...</p>
+    } @else if (error()) {
+      <div class="empty mt rv">
+        <h3>Could not load courses</h3>
+        <p>{{ error() }}</p>
+      </div>
+    } @else {
+      <p class="muted rv" aria-live="polite">{{ results().length }} {{ results().length === 1 ? 'course' : 'courses' }} found</p>
+
+      @if (results().length) {
+        <div class="grid c3 mt">
+          @for (c of results(); track c.courseid) {
+            <app-course-card class="rv" [course]="c" />
+          }
+        </div>
+      } @else {
+        <div class="empty mt rv">
+          <h3>No courses match your filters</h3>
+          <p>Try a different name or code, or clear the filters to see the full catalogue.</p>
+          <button class="btn solid" type="button" (click)="clear()">Clear filters</button>
+        </div>
+      }
+    }
+  </div>
+</section>

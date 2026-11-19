@@ -1,0 +1,59 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <span class="eyebrow rv">Student registration</span>
+    <h1 class="rv d1">Create your student record.</h1>
+    <p class="lede rv d2">Register once, then pick sections for any course. Your university ID can be used only one time.</p>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell" style="max-width: 760px">
+    @if (done()) {
+      <div class="plate rv" role="status">
+        <h2>You are registered.</h2>
+        <p>Your student record has been created. Choose a course to register in a section.</p>
+        <div class="factions">
+          <a class="btn solid" routerLink="/courses">Browse courses</a>
+          <a class="btn" routerLink="/my-courses">Go to my courses</a>
+        </div>
+      </div>
+    } @else {
+      <form class="plate rv" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (error()) {
+          <div class="alert err" role="alert" style="margin-bottom: 20px">{{ error() }}</div>
+        }
+        <div class="fgrid">
+          <div class="fgroup full">
+            <label class="flabel" for="name">Full name</label>
+            <input id="name" class="field" type="text" formControlName="name" autocomplete="name" [class.invalid]="invalid('name')" />
+            @if (invalid('name')) { <span class="ferr">Enter your full name (at least 3 characters).</span> }
+          </div>
+          <div class="fgroup">
+            <label class="flabel" for="uid">University ID</label>
+            <input id="uid" class="field" type="text" inputmode="numeric" formControlName="universityId" [class.invalid]="invalid('universityId')" />
+            @if (invalid('universityId')) { <span class="ferr">Use 6 to 12 digits.</span> }
+          </div>
+          <div class="fgroup">
+            <label class="flabel" for="email">Email</label>
+            <input id="email" class="field" type="email" formControlName="email" autocomplete="email" [class.invalid]="invalid('email')" />
+            @if (invalid('email')) { <span class="ferr">Enter a valid email address.</span> }
+          </div>
+          <div class="fgroup full">
+            <label class="flabel" for="major">Major</label>
+            <select id="major" class="field" formControlName="major" [class.invalid]="invalid('major')">
+              <option value="">Choose your major</option>
+              @for (d of departments.departments(); track d.id) {
+                <option [value]="d.name">{{ d.name }}</option>
+              }
+            </select>
+            @if (invalid('major')) { <span class="ferr">Choose a major.</span> }
+          </div>
+        </div>
+        <div class="factions">
+          <button class="btn solid" type="submit">Register</button>
+          <a class="btn" routerLink="/my-courses">I already registered</a>
+        </div>
+      </form>
+    }
+  </div>
+</section>

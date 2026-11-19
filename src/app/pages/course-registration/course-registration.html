@@ -1,0 +1,70 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <div class="crumbs rv">
+      <a routerLink="/courses">Courses</a><span>/</span>
+      @if (course(); as c) { <a [routerLink]="['/courses', c.id]">{{ c.code }}</a><span>/</span> }
+      <span>Registration</span>
+    </div>
+    <h1 class="rv d1">Confirm your registration.</h1>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell" style="max-width: 760px">
+    @if (course() && section(); as s) {
+      @if (success()) {
+        <div class="plate rv" role="status">
+          <h2>Registration confirmed.</h2>
+          <p>You are now registered in {{ course()!.code }} - {{ s.name }}. You can see it under My courses.</p>
+          <div class="factions">
+            <a class="btn solid" routerLink="/my-courses">Go to my courses</a>
+            <a class="btn" routerLink="/courses">Register in another course</a>
+          </div>
+        </div>
+      } @else {
+        <div class="plate rv">
+          <div class="row between">
+            <span class="ccode">{{ course()!.code }}</span>
+            @if (seatsLeft() > 0) {
+              <span class="badge ok"><i></i>{{ seatsLeft() }} seats left</span>
+            } @else {
+              <span class="badge full"><i></i>Section full</span>
+            }
+          </div>
+          <h2 style="font-size: 1.9rem; font-weight: 400; margin: 14px 0 18px">{{ course()!.name }}</h2>
+          <dl class="kv">
+            <dt>Section</dt><dd>{{ s.name }}</dd>
+            <dt>Instructor</dt><dd>{{ s.instructor }}</dd>
+            <dt>Schedule</dt><dd>{{ s.schedule }}</dd>
+            <dt>Credit hours</dt><dd>{{ course()!.creditHours }}</dd>
+            <dt>Student</dt>
+            <dd>
+              @if (students.current(); as st) { {{ st.name }} ({{ st.universityId }}) } @else { Not registered yet }
+            </dd>
+          </dl>
+
+          @if (error()) { <div class="alert err mt" role="alert">{{ error() }}</div> }
+
+          @if (!students.current()) {
+            <div class="alert mt">You need a student record before you can register in a course.</div>
+            <div class="factions">
+              <a class="btn solid" routerLink="/register-student" [queryParams]="{ returnUrl: returnUrl() }">Register as a student</a>
+              <a class="btn" routerLink="/my-courses">I already registered</a>
+            </div>
+          } @else {
+            <div class="factions">
+              <button class="btn solid" type="button" [disabled]="busy() || seatsLeft() === 0" (click)="confirm()">Confirm registration</button>
+              <button class="btn" type="button" (click)="goToCourse()">Choose another section</button>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <div class="empty rv">
+        <h3>We could not find this section</h3>
+        <p>The course or section in this link does not exist. Pick a section from the course page.</p>
+        <a class="btn solid" routerLink="/courses">Back to courses</a>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,36 @@
+<div class="row between rv" style="margin-bottom: 22px">
+  <div>
+    <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Courses</h2>
+    <p class="muted" style="margin: 4px 0 0">{{ rows().length }} of {{ courseService.courses().length }} courses</p>
+  </div>
+  <div class="row">
+    <input class="field" style="width: 240px" type="search" placeholder="Search courses" aria-label="Search courses" [value]="q()" (input)="q.set($any($event.target).value)" />
+    <a class="btn solid" routerLink="/admin/courses/new">Add course</a>
+  </div>
+</div>
+
+<div class="tplate rv">
+  <table class="tbl">
+    <thead>
+      <tr><th>Code</th><th>Name</th><th>Department</th><th>Credits</th><th><span class="sr-only">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      @for (c of rows(); track c.id) {
+        <tr>
+          <td><span class="ccode">{{ c.code }}</span></td>
+          <td>{{ c.name }}</td>
+          <td>{{ courseService.departmentName(c) }}</td>
+          <td>{{ c.creditHours }}</td>
+          <td>
+            <div class="acts-cell">
+              <a class="btn small" [routerLink]="['/admin/courses/edit', c.id]">Edit</a>
+              <button class="btn small danger" type="button" (click)="remove(c)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="tbl-empty">No courses found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

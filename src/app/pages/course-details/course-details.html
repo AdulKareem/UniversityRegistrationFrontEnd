@@ -1,0 +1,67 @@
+<section class="page-top">
+  <div class="shell page-head">
+    <div class="crumbs rv">
+      <a routerLink="/courses">Courses</a><span>/</span><span>{{ course()?.code ?? 'Not found' }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="page-body">
+  <div class="shell">
+    @if (course(); as c) {
+      <div class="plate rv">
+        <div class="row between">
+          <span class="ccode">{{ c.code }}</span>
+          <span class="badge">{{ c.creditHours }} credit hours</span>
+        </div>
+        <h1 style="font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 300; margin: 16px 0 10px">{{ c.name }}</h1>
+        <p class="muted" style="max-width: 70ch">{{ c.description }}</p>
+        <dl class="kv mt">
+          <dt>Department</dt><dd>{{ department() }}</dd>
+          <dt>Credit hours</dt><dd>{{ c.creditHours }}</dd>
+          <dt>Sections</dt><dd>{{ sections().length }}</dd>
+        </dl>
+      </div>
+
+      <h2 class="rv" style="margin: 44px 0 6px; font-size: 1.8rem; font-weight: 400">Available sections</h2>
+      <p class="muted rv">Select a section to continue to registration. Full sections cannot be selected.</p>
+
+      <div class="mt">
+        @for (s of sections(); track s.id) {
+          <div class="secrow rv">
+            <div><b>{{ s.name }}</b><small>Section</small></div>
+            <div><b>{{ s.instructor }}</b><small>Instructor</small></div>
+            <div><b>{{ s.schedule }}</b><small>Schedule</small></div>
+            <div>
+              @if (sectionService.seatsLeft(s) > 0) {
+                <b>{{ sectionService.seatsLeft(s) }} of {{ s.capacity }} seats left</b>
+              } @else {
+                <span class="badge full"><i></i>Full</span>
+              }
+              <div class="seatbar" [class]="'seatbar ' + seatClass(s)"><i [style.width.%]="percent(s)"></i></div>
+            </div>
+            <div>
+              @if (sectionService.seatsLeft(s) > 0) {
+                <a class="btn solid small" [routerLink]="['/register-course', c.id, s.id]">Select section</a>
+              } @else {
+                <button class="btn small" type="button" disabled>Section full</button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <div class="empty rv">
+            <h3>No sections yet</h3>
+            <p>This course has no sections open for registration at the moment.</p>
+            <a class="btn" routerLink="/courses">Back to courses</a>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty rv">
+        <h3>Course not found</h3>
+        <p>This course does not exist or was removed from the catalogue.</p>
+        <a class="btn solid" routerLink="/courses">Back to courses</a>
+      </div>
+    }
+  </div>
+</section>

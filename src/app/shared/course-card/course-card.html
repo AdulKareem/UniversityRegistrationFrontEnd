@@ -1,0 +1,16 @@
+<article class="plate ccard">
+  <div class="top-row">
+    <span class="ccode">{{ course().code }}</span>
+    @if (seats() > 0) {
+      <span class="badge ok"><i></i>{{ seats() }} seats left</span>
+    } @else {
+      <span class="badge full"><i></i>Full</span>
+    }
+  </div>
+  <h3>{{ course().name }}</h3>
+  <p class="desc">{{ course().description }}</p>
+  <div class="foot-row">
+    <span>{{ department() }} &middot; {{ course().creditHours }} credit hours</span>
+  </div>
+  <a class="btn solid small" [routerLink]="['/courses', course().id]">View course</a>
+</article>

@@ -1,0 +1,55 @@
+<div class="kpis">
+  <div class="kpi rv">
+    <div class="tile t-jade"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg></div>
+    <span class="lab">Students</span><b>{{ stats().students }}</b>
+  </div>
+  <div class="kpi rv d1">
+    <div class="tile t-sky"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5" /></svg></div>
+    <span class="lab">Courses</span><b>{{ stats().courses }}</b>
+  </div>
+  <div class="kpi rv d2">
+    <div class="tile t-coral"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h11" /></svg></div>
+    <span class="lab">Sections</span><b>{{ stats().sections }}</b>
+  </div>
+  <div class="kpi rv d3">
+    <div class="tile t-jade"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" /></svg></div>
+    <span class="lab">Active registrations</span><b>{{ stats().registrations }}</b>
+  </div>
+</div>
+
+<div class="grid c2 mt">
+  <section class="plate rv">
+    <h3>Seat availability</h3>
+    <p>How many sections can still take students.</p>
+    <div class="row mt">
+      <span class="badge ok"><i></i>{{ stats().withSeats }} sections with seats</span>
+      <span class="badge full"><i></i>{{ stats().full }} full sections</span>
+    </div>
+    <div class="factions"><a class="btn small" routerLink="/admin/sections">Manage sections</a></div>
+  </section>
+  <section class="plate rv d1">
+    <h3>Quick links</h3>
+    <p>Jump to the area you need.</p>
+    <div class="factions" style="margin-top: 18px">
+      <a class="btn small solid" routerLink="/admin/courses/new">Add a course</a>
+      <a class="btn small" routerLink="/admin/students">Students</a>
+      <a class="btn small" routerLink="/admin/registrations">Registrations</a>
+    </div>
+  </section>
+</div>
+
+<section class="plate rv mt">
+  <h3>Registrations by department</h3>
+  <p>Active registrations grouped by the department of each course.</p>
+  <div class="bars">
+    @for (b of bars(); track b.name) {
+      <div class="bar-row">
+        <span>{{ b.name }}</span>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="b.percent"></div></div>
+        <b>{{ b.count }}</b>
+      </div>
+    } @empty {
+      <p class="muted">No departments yet.</p>
+    }
+  </div>
+</section>

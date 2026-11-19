@@ -1,0 +1,59 @@
+<div class="rv" style="margin-bottom: 22px">
+  <div class="crumbs"><a routerLink="/admin/courses">Courses</a><span>/</span><span>{{ editId ? 'Edit' : 'Add' }}</span></div>
+  <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">{{ editId ? 'Edit course' : 'Add a course' }}</h2>
+</div>
+
+@if (missing()) {
+  <div class="empty rv">
+    <h3>Course not found</h3>
+    <p>This course does not exist anymore.</p>
+    <a class="btn solid" routerLink="/admin/courses">Back to courses</a>
+  </div>
+} @else if (loadingCourse()) {
+  <p class="muted rv" aria-live="polite">Loading course...</p>
+} @else {
+  <form class="plate rv" style="max-width: 820px" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) { <div class="alert err" role="alert" style="margin-bottom: 20px">{{ error() }}</div> }
+    <div class="fgrid">
+      <div class="fgroup">
+        <label class="flabel" for="code">Course code</label>
+        <input id="code" class="field" type="text" formControlName="coursecode" placeholder="CS101" [class.invalid]="invalid('coursecode')" />
+        @if (invalid('coursecode')) { <span class="ferr">Enter a code (max 12 characters).</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="credits">Credit hours</label>
+        <input id="credits" class="field" type="number" min="1" max="6" formControlName="credithours" [class.invalid]="invalid('credithours')" />
+        @if (invalid('credithours')) { <span class="ferr">Use a number from 1 to 6.</span> }
+      </div>
+      <div class="fgroup full">
+        <label class="flabel" for="name">Course name</label>
+        <input id="name" class="field" type="text" formControlName="coursename" [class.invalid]="invalid('coursename')" />
+        @if (invalid('coursename')) { <span class="ferr">Enter the course name.</span> }
+      </div>
+      <div class="fgroup full">
+        <label class="flabel" for="dept">Department</label>
+        <select id="dept" class="field" formControlName="departmentid" [class.invalid]="invalid('departmentid')">
+          <option [ngValue]="0">Choose a department</option>
+          @for (d of departments.departments(); track d.id) {
+            <option [ngValue]="d.id">{{ d.name }}</option>
+          }
+        </select>
+        @if (invalid('departmentid')) { <span class="ferr">Choose a department.</span> }
+      </div>
+      <div class="fgroup full">
+        <label class="flabel" for="desc">Description</label>
+        <textarea id="desc" class="field" formControlName="coursedescription" [class.invalid]="invalid('coursedescription')"></textarea>
+        @if (invalid('coursedescription')) { <span class="ferr">Write at least 10 characters.</span> }
+      </div>
+      <label class="row full" style="cursor: pointer">
+        <input type="checkbox" formControlName="isfeatured" /> <span>Show this course in "Featured courses" on the home page</span>
+      </label>
+    </div>
+    <div class="factions">
+      <button class="btn solid" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : editId ? 'Save changes' : 'Add course' }}
+      </button>
+      <a class="btn" routerLink="/admin/courses">Cancel</a>
+    </div>
+  </form>
+}

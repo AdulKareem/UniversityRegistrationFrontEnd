@@ -1,0 +1,41 @@
+<div class="row between rv" style="margin-bottom: 22px">
+  <div>
+    <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Registrations</h2>
+    <p class="muted" style="margin: 4px 0 0">{{ rows().length }} records</p>
+  </div>
+  <select class="field" style="width: 220px" aria-label="Filter by status" [value]="status()" (change)="status.set($any($event.target).value)">
+    <option value="">All statuses</option>
+    <option value="Active">Active</option>
+    <option value="Cancelled">Cancelled</option>
+  </select>
+</div>
+
+<div class="tplate rv">
+  <table class="tbl">
+    <thead><tr><th>Student</th><th>Course</th><th>Section</th><th>Date</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      @for (r of rows(); track r.reg.id) {
+        <tr>
+          <td><b>{{ r.student?.name ?? 'Deleted student' }}</b><br /><span class="muted">{{ r.student?.universityId }}</span></td>
+          <td><span class="ccode">{{ r.course?.code ?? '?' }}</span> {{ r.course?.name }}</td>
+          <td>{{ r.section?.name }}</td>
+          <td>{{ r.reg.date }}</td>
+          <td>
+            @if (r.reg.status === 'Active') { <span class="badge ok"><i></i>Active</span> } @else { <span class="badge full"><i></i>Cancelled</span> }
+          </td>
+          <td>
+            <div class="acts-cell">
+              @if (r.reg.status === 'Active') {
+                <button class="btn small danger" type="button" (click)="cancel(r.reg.id, r.student?.name ?? 'this student')">Cancel</button>
+              } @else {
+                <button class="btn small" type="button" (click)="restore(r.reg.id)">Restore</button>
+              }
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="tbl-empty">No registrations found.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
