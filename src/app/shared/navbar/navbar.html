@@ -1,17 +1,19 @@
+<div class="ui-progress" [class.on]="routing()" aria-hidden="true"><i></i></div>
 <header class="top" id="top" [class.stuck]="stuck()">
   <div class="shell bar">
     <a class="brand" routerLink="/"><span class="mark" aria-hidden="true"></span>{{ site.name }}</a>
 
     <nav class="nav" aria-label="Main">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      <a routerLink="/courses" routerLinkActive="active">Courses</a>
-      <a routerLink="/departments" routerLinkActive="active">Departments</a>
-      <a routerLink="/my-courses" routerLinkActive="active">My courses</a>
-      <a routerLink="/about" routerLinkActive="active">About</a>
-      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="home" />Home</a>
+      <a routerLink="/courses" routerLinkActive="active"><app-icon name="book" />Courses</a>
+      <a routerLink="/departments" routerLinkActive="active"><app-icon name="institution" />Departments</a>
+      <a routerLink="/my-courses" routerLinkActive="active"><app-icon name="cap" />My courses</a>
+      <a routerLink="/about" routerLinkActive="active"><app-icon name="info" />About</a>
+      <a routerLink="/contact" routerLinkActive="active"><app-icon name="mail" />Contact</a>
     </nav>
 
-    <a class="btn solid" routerLink="/register-student">Register</a>
+    <app-theme-toggle />
+    <a class="btn solid ui-glow" appMagnetic appRipple routerLink="/register-student"><app-icon name="user-plus" />Register</a>
 
     <button
       class="burger"
@@ -30,12 +32,12 @@
 
 <aside class="drawer" id="drawer" [class.on]="open()" aria-label="Menu">
   <span class="dtag">Menu</span>
-  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-  <a routerLink="/courses" routerLinkActive="active">Courses</a>
-  <a routerLink="/departments" routerLinkActive="active">Departments</a>
-  <a routerLink="/my-courses" routerLinkActive="active">My courses</a>
-  <a routerLink="/about" routerLinkActive="active">About</a>
-  <a routerLink="/contact" routerLinkActive="active">Contact</a>
-  <a class="btn solid" routerLink="/register-student">Register</a>
-  <a routerLink="/admin/login">Admin login</a>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><app-icon name="home" />Home</a>
+  <a routerLink="/courses" routerLinkActive="active"><app-icon name="book" />Courses</a>
+  <a routerLink="/departments" routerLinkActive="active"><app-icon name="institution" />Departments</a>
+  <a routerLink="/my-courses" routerLinkActive="active"><app-icon name="cap" />My courses</a>
+  <a routerLink="/about" routerLinkActive="active"><app-icon name="info" />About</a>
+  <a routerLink="/contact" routerLinkActive="active"><app-icon name="mail" />Contact</a>
+  <a class="btn solid" routerLink="/register-student"><app-icon name="user-plus" />Register</a>
+  <a routerLink="/admin/login"><app-icon name="lock" />Admin login</a>
 </aside>

@@ -1,13 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { apiError } from '../../core/config/api';
 import { SITE } from '../../core/config/site';
 import { AuthService } from '../../core/services/auth';
 import { ToastService } from '../../core/services/toast';
+import { Ripple } from '../../shared/fx/ripple';
+import { ThemeToggle } from '../../shared/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggle, Ripple],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -22,6 +25,7 @@ export class Login {
   readonly error = signal('');
   readonly showPassword = signal(false);
   readonly submitted = signal(false);
+  readonly busy = signal(false);
 
   readonly form = this.fb.group({
     username: ['', Validators.required],
@@ -41,13 +45,18 @@ export class Login {
       return;
     }
     const { username, password } = this.form.getRawValue();
-    const result = this.auth.login(username, password);
-    if (!result.ok) {
-      this.error.set(result.message);
-      return;
-    }
-    this.toast.success('Signed in successfully.');
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/admin') ? returnUrl : '/admin');
+    this.busy.set(true);
+    this.auth.login(username, password).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.toast.success('Signed in successfully.');
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/admin') ? returnUrl : '/admin');
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(apiError(err, 'Invalid username or password.'));
+      },
+    });
   }
 }

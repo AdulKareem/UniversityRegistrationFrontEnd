@@ -1,4 +1,4 @@
-import { Service, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 export interface ConfirmState {
   title: string;
@@ -8,7 +8,7 @@ export interface ConfirmState {
 }
 
 /** Opens the app-wide confirm dialog and resolves with the user's choice. */
-@Service()
+@Injectable({ providedIn: 'root' })
 export class ConfirmService {
   readonly state = signal<ConfirmState | null>(null);
   private resolver: ((value: boolean) => void) | null = null;

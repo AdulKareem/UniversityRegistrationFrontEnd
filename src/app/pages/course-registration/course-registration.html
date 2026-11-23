@@ -2,7 +2,7 @@
   <div class="shell page-head">
     <div class="crumbs rv">
       <a routerLink="/courses">Courses</a><span>/</span>
-      @if (course(); as c) { <a [routerLink]="['/courses', c.id]">{{ c.code }}</a><span>/</span> }
+      @if (section(); as s) { <a [routerLink]="['/courses', s.courseid]">{{ s.coursecode }}</a><span>/</span> }
       <span>Registration</span>
     </div>
     <h1 class="rv d1">Confirm your registration.</h1>
@@ -11,11 +11,11 @@
 
 <section class="page-body">
   <div class="shell" style="max-width: 760px">
-    @if (course() && section(); as s) {
+    @if (section(); as s) {
       @if (success()) {
         <div class="plate rv" role="status">
           <h2>Registration confirmed.</h2>
-          <p>You are now registered in {{ course()!.code }} - {{ s.name }}. You can see it under My courses.</p>
+          <p>You are now registered in {{ s.coursecode }} - Section {{ s.sectionnumber }}. You can see it under My courses.</p>
           <div class="factions">
             <a class="btn solid" routerLink="/my-courses">Go to my courses</a>
             <a class="btn" routerLink="/courses">Register in another course</a>
@@ -24,22 +24,21 @@
       } @else {
         <div class="plate rv">
           <div class="row between">
-            <span class="ccode">{{ course()!.code }}</span>
+            <span class="ccode">{{ s.coursecode }}</span>
             @if (seatsLeft() > 0) {
               <span class="badge ok"><i></i>{{ seatsLeft() }} seats left</span>
             } @else {
               <span class="badge full"><i></i>Section full</span>
             }
           </div>
-          <h2 style="font-size: 1.9rem; font-weight: 400; margin: 14px 0 18px">{{ course()!.name }}</h2>
+          <h2 style="font-size: 1.9rem; font-weight: 400; margin: 14px 0 18px">{{ s.coursename }}</h2>
           <dl class="kv">
-            <dt>Section</dt><dd>{{ s.name }}</dd>
-            <dt>Instructor</dt><dd>{{ s.instructor }}</dd>
-            <dt>Schedule</dt><dd>{{ s.schedule }}</dd>
-            <dt>Credit hours</dt><dd>{{ course()!.creditHours }}</dd>
+            <dt>Section</dt><dd>Section {{ s.sectionnumber }}</dd>
+            <dt>Instructor</dt><dd>{{ s.instructorname }}</dd>
+            <dt>Credit hours</dt><dd>{{ s.credithours }}</dd>
             <dt>Student</dt>
             <dd>
-              @if (students.current(); as st) { {{ st.name }} ({{ st.universityId }}) } @else { Not registered yet }
+              @if (students.current(); as st) { {{ st.fullname }} ({{ st.universityid }}) } @else { Not registered yet }
             </dd>
           </dl>
 

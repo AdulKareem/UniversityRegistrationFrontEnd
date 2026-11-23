@@ -9,4 +9,12 @@ import { Footer } from '../../shared/footer/footer';
   templateUrl: './public-layout.html',
   styleUrl: './public-layout.css',
 })
-export class PublicLayout {}
+export class PublicLayout {
+  /** The page has <base href="/">, so a plain #main link would leave the route: move focus by hand. */
+  skip(event: Event) {
+    event.preventDefault();
+    const main = document.getElementById('main');
+    main?.focus();
+    main?.scrollIntoView();
+  }
+}

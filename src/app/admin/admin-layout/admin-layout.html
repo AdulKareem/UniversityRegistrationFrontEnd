@@ -24,9 +24,12 @@
         <button class="btn small menu-btn" type="button" aria-label="Open admin menu" (click)="menu.set(!menu())">Menu</button>
         <h1>Administration</h1>
       </div>
-      <div class="who-chip">
-        <span>{{ auth.username() }}</span>
-        <span class="face t-jade" aria-hidden="true">AD</span>
+      <div class="row">
+        <app-theme-toggle />
+        <div class="who-chip">
+          <span>{{ auth.username() }}</span>
+          <span class="face t-jade" aria-hidden="true">AD</span>
+        </div>
       </div>
     </header>
     <router-outlet />

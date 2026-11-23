@@ -12,13 +12,13 @@
     <div class="fgrid mt">
       <div class="fgroup">
         <label class="flabel" for="st-name">Full name</label>
-        <input id="st-name" class="field" type="text" formControlName="name" [class.invalid]="invalid('name')" />
-        @if (invalid('name')) { <span class="ferr">Enter the full name.</span> }
+        <input id="st-name" class="field" type="text" formControlName="fullname" [class.invalid]="invalid('fullname')" />
+        @if (invalid('fullname')) { <span class="ferr">Enter the full name.</span> }
       </div>
       <div class="fgroup">
         <label class="flabel" for="st-id">University ID</label>
-        <input id="st-id" class="field" type="text" formControlName="universityId" [class.invalid]="invalid('universityId')" />
-        @if (invalid('universityId')) { <span class="ferr">Use 6 to 12 digits.</span> }
+        <input id="st-id" class="field" type="text" formControlName="universityid" [class.invalid]="invalid('universityid')" />
+        @if (invalid('universityid')) { <span class="ferr">Enter the university ID (max 20 characters).</span> }
       </div>
       <div class="fgroup">
         <label class="flabel" for="st-email">Email</label>
@@ -27,15 +27,15 @@
       </div>
       <div class="fgroup">
         <label class="flabel" for="st-major">Major</label>
-        <select id="st-major" class="field" formControlName="major" [class.invalid]="invalid('major')">
-          <option value="">Choose a major</option>
-          @for (d of departments.departments(); track d.id) { <option [value]="d.name">{{ d.name }}</option> }
+        <select id="st-major" class="field" formControlName="departmentid" [class.invalid]="invalid('departmentid')">
+          <option [ngValue]="0">Choose a major</option>
+          @for (d of departments.departments(); track d.departmentid) { <option [ngValue]="d.departmentid">{{ d.departmentname }}</option> }
         </select>
-        @if (invalid('major')) { <span class="ferr">Choose a major.</span> }
+        @if (invalid('departmentid')) { <span class="ferr">Choose a major.</span> }
       </div>
     </div>
     <div class="factions">
-      <button class="btn solid" type="submit">Save changes</button>
+      <button class="btn solid" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save changes' }}</button>
       <button class="btn" type="button" (click)="close()">Cancel</button>
     </div>
   </form>
@@ -45,10 +45,10 @@
   <table class="tbl">
     <thead><tr><th>Name</th><th>University ID</th><th>Email</th><th>Major</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
-      @for (s of rows(); track s.id) {
+      @for (s of rows(); track s.studentid) {
         <tr>
-          <td><b>{{ s.name }}</b></td>
-          <td>{{ s.universityId }}</td>
+          <td><b>{{ s.fullname }}</b></td>
+          <td>{{ s.universityid }}</td>
           <td>{{ s.email }}</td>
           <td>{{ s.major }}</td>
           <td>

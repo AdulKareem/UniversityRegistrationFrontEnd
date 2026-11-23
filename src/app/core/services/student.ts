@@ -1,17 +1,31 @@
-import { Service, computed, signal } from '@angular/core';
-import { STUDENTS } from '../data/mock-data';
-import { nextId, persisted } from '../data/persisted';
-import { Result, Student } from '../models/models';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs';
+import { API_URL } from '../config/api';
+import { Student, StudentInput } from '../models/models';
 
-const CURRENT_KEY = 'ucr.v1.currentStudent';
+const CURRENT_KEY = 'ucr.currentStudent';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class StudentService {
-  readonly students = persisted<Student>('students', STUDENTS);
-  private readonly currentId = signal<number | null>(this.readCurrent());
-  readonly current = computed(() => this.students().find((s) => s.id === this.currentId()) ?? null);
+  private http = inject(HttpClient);
+  private apiUrl = `${API_URL}/Student`;
 
-  private readCurrent(): number | null {
+  /** Admin list. */
+  readonly students = signal<Student[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  /** The student using the public site (kept in the browser, loaded from the API). */
+  readonly current = signal<Student | null>(null);
+  readonly currentId = computed(() => this.current()?.studentid ?? null);
+
+  constructor() {
+    const id = this.readSavedId();
+    if (id) this.restore(id);
+  }
+
+  private readSavedId(): number | null {
     try {
       const raw = localStorage.getItem(CURRENT_KEY);
       return raw ? Number(raw) : null;
@@ -20,49 +34,67 @@ export class StudentService {
     }
   }
 
-  setCurrent(id: number | null) {
-    this.currentId.set(id);
+  private restore(id: number) {
+    this.http.get<Student>(`${this.apiUrl}/${id}`).subscribe({
+      next: (s) => this.current.set(s),
+      error: () => this.setCurrent(null),
+    });
+  }
+
+  setCurrent(student: Student | null) {
+    this.current.set(student);
     try {
-      if (id === null) localStorage.removeItem(CURRENT_KEY);
-      else localStorage.setItem(CURRENT_KEY, String(id));
+      if (student) localStorage.setItem(CURRENT_KEY, String(student.studentid));
+      else localStorage.removeItem(CURRENT_KEY);
     } catch {
-      /* ignore */
+      /* storage blocked */
     }
   }
 
-  byId(id: number) {
-    return this.students().find((s) => s.id === id);
+// // Load the list of students for the admin page.
+  private normalize(raw: any): Student {
+  const lower: any = {};
+  for (const key of Object.keys(raw)) lower[key.toLowerCase()] = raw[key];
+  return lower as Student;
+}
+// // Load the list of students for the admin page.
+  loadStudents() {
+    this.loading.set(true);
+    this.error.set(null);
+    this.http.get<Student[]>(this.apiUrl).subscribe({
+     next: (list) => {
+  this.students.set(list.map((s) => this.normalize(s)));
+  this.loading.set(false);
+},
+      error: () => {
+        this.error.set('Could not load students. Make sure the API is running.');
+        this.loading.set(false);
+      },
+    });
   }
 
+  /** STUDENT_PACKAGE.GetStudentByUniversityID */
   findByUniversityId(universityId: string) {
-    return this.students().find((s) => s.universityId === universityId.trim());
+    return this.http.get<Student>(`${this.apiUrl}/university/${encodeURIComponent(universityId.trim())}`);
   }
 
-  idTaken(universityId: string, exceptId?: number) {
-    return this.students().some((s) => s.universityId === universityId.trim() && s.id !== exceptId);
+  /** Self-registration (STUDENT_PACKAGE.AddStudent). */
+  register(value: StudentInput) {
+    return this.http.post<Student>(this.apiUrl, value).pipe(tap((s) => this.setCurrent(s)));
   }
 
-  /** Student self-registration. Rejects duplicate university IDs. */
-  register(value: Omit<Student, 'id'>): Result & { student?: Student } {
-    if (this.idTaken(value.universityId)) {
-      return { ok: false, message: 'This university ID is already registered.' };
-    }
-    const student: Student = { id: nextId(this.students()), ...value, universityId: value.universityId.trim() };
-    this.students.update((l) => [...l, student]);
-    this.setCurrent(student.id);
-    return { ok: true, message: 'Registration completed successfully.', student };
-  }
-
-  update(id: number, value: Omit<Student, 'id'>): Result {
-    if (this.idTaken(value.universityId, id)) {
-      return { ok: false, message: 'Another student already uses this university ID.' };
-    }
-    this.students.update((l) => l.map((s) => (s.id === id ? { ...s, ...value } : s)));
-    return { ok: true, message: 'Student updated.' };
+  update(id: number, value: StudentInput) {
+    return this.http
+      .put<void>(`${this.apiUrl}/${id}`, { studentid: id, ...value })
+      .pipe(tap(() => this.loadStudents()));
   }
 
   remove(id: number) {
-    this.students.update((l) => l.filter((s) => s.id !== id));
-    if (this.currentId() === id) this.setCurrent(null);
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
+      tap(() => {
+        this.students.update((l) => l.filter((s) => s.studentid !== id));
+        if (this.currentId() === id) this.setCurrent(null);
+      }),
+    );
   }
 }

@@ -1,63 +1,99 @@
 <section class="page-top">
   <div class="shell page-head">
     <div class="crumbs rv">
-      <a routerLink="/courses">Courses</a><span>/</span><span>{{ course()?.code ?? 'Not found' }}</span>
+      <a routerLink="/courses">Courses</a><span>/</span><span>{{ course()?.coursecode ?? '...' }}</span>
     </div>
   </div>
 </section>
 
 <section class="page-body">
   <div class="shell">
-    @if (course(); as c) {
-      <div class="plate rv">
+    @if (course() === undefined) {
+      <div aria-busy="true" aria-live="polite">
+        <span class="sr-only">Loading course...</span>
+        <div class="skel" style="height: 230px; border-radius: 30px" aria-hidden="true"></div>
+        <div class="plate mt" aria-hidden="true"><div class="skel title" style="margin-top: 0"></div><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+    } @else if (course(); as c) {
+      <div class="dhero rv" [class]="'dhero rv ' + look().tone">
+        <svg class="dico" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="look().icon" /></svg>
         <div class="row between">
-          <span class="ccode">{{ c.code }}</span>
-          <span class="badge">{{ c.creditHours }} credit hours</span>
+          <span class="ccode">{{ c.coursecode }}</span>
+          <span class="badge">{{ c.credithours }} credit hours</span>
         </div>
-        <h1 style="font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 300; margin: 16px 0 10px">{{ c.name }}</h1>
-        <p class="muted" style="max-width: 70ch">{{ c.description }}</p>
-        <dl class="kv mt">
-          <dt>Department</dt><dd>{{ department() }}</dd>
-          <dt>Credit hours</dt><dd>{{ c.creditHours }}</dd>
-          <dt>Sections</dt><dd>{{ sections().length }}</dd>
-        </dl>
+        <h1>{{ c.coursename }}</h1>
+        <p class="dept">{{ department() }}</p>
       </div>
 
-      <h2 class="rv" style="margin: 44px 0 6px; font-size: 1.8rem; font-weight: 400">Available sections</h2>
-      <p class="muted rv">Select a section to continue to registration. Full sections cannot be selected.</p>
+      <div class="detail-grid">
+        <div class="detail-main">
+          <section class="plate rv" id="overview" aria-labelledby="ov-title">
+            <h2 id="ov-title">Overview</h2>
+            <p class="muted" style="max-width: 70ch">{{ c.coursedescription || 'No description yet.' }}</p>
+            <dl class="kv mt">
+              <dt>Course code</dt><dd>{{ c.coursecode }}</dd>
+              <dt>Department</dt><dd>{{ department() }}</dd>
+              <dt>Credit hours</dt><dd>{{ c.credithours }}</dd>
+              @if (instructors().length) {
+                <dt>{{ instructors().length === 1 ? 'Instructor' : 'Instructors' }}</dt><dd>{{ instructors().join(', ') }}</dd>
+              }
+            </dl>
+          </section>
 
-      <div class="mt">
-        @for (s of sections(); track s.id) {
-          <div class="secrow rv">
-            <div><b>{{ s.name }}</b><small>Section</small></div>
-            <div><b>{{ s.instructor }}</b><small>Instructor</small></div>
-            <div><b>{{ s.schedule }}</b><small>Schedule</small></div>
-            <div>
-              @if (sectionService.seatsLeft(s) > 0) {
-                <b>{{ sectionService.seatsLeft(s) }} of {{ s.capacity }} seats left</b>
-              } @else {
-                <span class="badge full"><i></i>Full</span>
+          <section id="sections" aria-labelledby="sec-title">
+            <h2 class="rv" id="sec-title">Available sections</h2>
+            <p class="muted rv">Select a section to continue to registration. Full sections cannot be selected.</p>
+
+            <div class="mt">
+              @for (s of sections(); track s.sectionid) {
+                <div class="secrow rv" appSpotlight>
+                  <div><b>Section {{ s.sectionnumber }}</b><small>Section</small></div>
+                  <div><b>{{ s.instructorname }}</b><small>Instructor</small></div>
+                  <div><b>{{ scheduleOf(s) || 'To be announced' }}</b><small>Schedule</small></div>
+                  <div>
+                    @if (sectionService.seatsLeft(s) > 0) {
+                      <b>{{ sectionService.seatsLeft(s) }} of {{ s.capacity }} seats left</b>
+                    } @else {
+                      <span class="badge full"><i></i>Full</span>
+                    }
+                    <div class="seatbar" [class]="'seatbar ' + seatClass(s)"><i [style.width.%]="percent(s)"></i></div>
+                  </div>
+                  <div>
+                    @if (sectionService.seatsLeft(s) > 0) {
+                      <a class="btn solid small" appRipple [routerLink]="['/register-course', c.courseid, s.sectionid]">Select section</a>
+                    } @else {
+                      <button class="btn small" type="button" disabled>Section full</button>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="empty rv">
+                  <h3>No sections yet</h3>
+                  <p>This course has no sections open for registration at the moment.</p>
+                  <a class="btn" routerLink="/courses">Back to courses</a>
+                </div>
               }
-              <div class="seatbar" [class]="'seatbar ' + seatClass(s)"><i [style.width.%]="percent(s)"></i></div>
             </div>
-            <div>
-              @if (sectionService.seatsLeft(s) > 0) {
-                <a class="btn solid small" [routerLink]="['/register-course', c.id, s.id]">Select section</a>
-              } @else {
-                <button class="btn small" type="button" disabled>Section full</button>
-              }
-            </div>
-          </div>
-        } @empty {
-          <div class="empty rv">
-            <h3>No sections yet</h3>
-            <p>This course has no sections open for registration at the moment.</p>
-            <a class="btn" routerLink="/courses">Back to courses</a>
-          </div>
-        }
+          </section>
+        </div>
+
+        <aside class="enroll rv d1" aria-label="Enrollment summary" appSpotlight>
+          <h3>Ready to register?</h3>
+          <div class="big">{{ seatsLeftTotal() }} <small>seats open</small></div>
+          <dl class="enroll-rows">
+            <div><span>Sections</span><b>{{ sections().length }}</b></div>
+            <div><span>Credit hours</span><b>{{ c.credithours }}</b></div>
+            <div><span>Department</span><b>{{ department() }}</b></div>
+          </dl>
+          @if (seatsLeftTotal() > 0) {
+            <a class="btn solid wide ui-glow" appRipple [routerLink]="['/courses', c.courseid]" fragment="sections">Choose a section</a>
+          } @else {
+            <button class="btn wide" type="button" disabled>All sections full</button>
+          }
+        </aside>
       </div>
     } @else {
-      <div class="empty rv">
+      <div class="empty err rv" role="alert">
         <h3>Course not found</h3>
         <p>This course does not exist or was removed from the catalogue.</p>
         <a class="btn solid" routerLink="/courses">Back to courses</a>

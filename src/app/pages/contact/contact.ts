@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SITE } from '../../core/config/site';
 import { ToastService } from '../../core/services/toast';
+import { Ripple } from '../../shared/fx/ripple';
 
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Ripple],
   templateUrl: './contact.html',
   styleUrl: './contact.css',
 })

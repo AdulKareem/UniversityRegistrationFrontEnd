@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { CourseService } from '../../core/services/course';
+import { apiError } from '../../core/config/api';
 import { RegistrationService } from '../../core/services/registration';
 import { SectionService } from '../../core/services/section';
 import { StudentService } from '../../core/services/student';
@@ -17,10 +17,9 @@ import { ToastService } from '../../core/services/toast';
 export class CourseRegistration {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private courses = inject(CourseService);
-  private sections = inject(SectionService);
   private registrations = inject(RegistrationService);
   private toast = inject(ToastService);
+  readonly sectionService = inject(SectionService);
   readonly students = inject(StudentService);
 
   private params = toSignal(
@@ -28,14 +27,13 @@ export class CourseRegistration {
     { initialValue: { course: Number(this.route.snapshot.paramMap.get('courseId')), section: Number(this.route.snapshot.paramMap.get('sectionId')) } },
   );
 
-  // readonly course = computed(() => this.courses.byId(this.params().course));
   readonly section = computed(() => {
-    const s = this.sections.byId(this.params().section);
-    return s && s.courseId === this.params().course ? s : undefined;
+    const s = this.sectionService.byId(this.params().section);
+    return s && s.courseid === this.params().course ? s : undefined;
   });
   readonly seatsLeft = computed(() => {
     const s = this.section();
-    return s ? this.sections.seatsLeft(s) : 0;
+    return s ? this.sectionService.seatsLeft(s) : 0;
   });
   readonly returnUrl = computed(() => `/register-course/${this.params().course}/${this.params().section}`);
 
@@ -43,21 +41,30 @@ export class CourseRegistration {
   readonly success = signal(false);
   readonly error = signal('');
 
+  constructor() {
+    this.sectionService.loadSections();
+  }
+
   confirm() {
     const student = this.students.current();
     const section = this.section();
     if (!student || !section) return;
     this.busy.set(true);
     this.error.set('');
-    const result = this.registrations.register(student.id, section.id);
-    this.busy.set(false);
-    if (result.ok) {
-      this.success.set(true);
-      this.toast.success(result.message);
-    } else {
-      this.error.set(result.message);
-      this.toast.error(result.message);
-    }
+    this.registrations.register({ studentid: student.studentid, sectionid: section.sectionid }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.success.set(true);
+        this.sectionService.loadSections(); // refresh seats
+        this.toast.success('You are registered. Good luck with the course!');
+      },
+      error: (err) => {
+        this.busy.set(false);
+        const message = apiError(err, 'Could not complete the registration.');
+        this.error.set(message);
+        this.toast.error(message);
+      },
+    });
   }
 
   goToCourse() {

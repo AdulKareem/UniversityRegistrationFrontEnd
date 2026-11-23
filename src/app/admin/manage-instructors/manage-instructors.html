@@ -1,0 +1,73 @@
+<div class="row between rv" style="margin-bottom: 22px">
+  <div>
+    <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Instructors</h2>
+    <p class="muted" style="margin: 4px 0 0">{{ instructorService.instructors().length }} instructors</p>
+  </div>
+  <button class="btn solid" type="button" (click)="openNew()">Add instructor</button>
+</div>
+
+@if (formOpen()) {
+  <form class="plate" style="margin-bottom: 24px" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>{{ editing() ? 'Edit instructor' : 'New instructor' }}</h3>
+    <div class="fgrid mt">
+      <div class="fgroup">
+        <label class="flabel" for="i-name">Full name</label>
+        <input id="i-name" class="field" type="text" formControlName="fullname" [class.invalid]="invalid('fullname')" />
+        @if (invalid('fullname')) { <span class="ferr">Enter the full name (3 to 100 characters).</span> }
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="i-email">Email</label>
+        <input id="i-email" class="field" type="email" formControlName="email" [class.invalid]="invalid('email') || (submitted() && emailTaken())" />
+        @if (invalid('email')) { <span class="ferr">Enter a valid email address.</span> }
+        @else if (submitted() && emailTaken()) { <span class="ferr">Another instructor already uses this email.</span> }
+      </div>
+      <div class="fgroup full">
+        <label class="flabel" for="i-dept">Department</label>
+        <select id="i-dept" class="field" formControlName="departmentid" [class.invalid]="invalid('departmentid')">
+          <option [ngValue]="0">Choose a department</option>
+          @for (d of departmentService.departments(); track d.departmentid) {
+            <option [ngValue]="d.departmentid">{{ d.departmentname }}</option>
+          }
+        </select>
+        @if (invalid('departmentid')) { <span class="ferr">Choose the instructor's department.</span> }
+      </div>
+    </div>
+    <div class="factions">
+      <button class="btn solid" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+      <button class="btn" type="button" (click)="close()">Cancel</button>
+    </div>
+  </form>
+}
+
+<div class="row" style="margin-bottom: 16px">
+  <input class="field" type="search" placeholder="Search by name, email or department" aria-label="Search instructors" [value]="q()" (input)="q.set($any($event.target).value)" />
+</div>
+
+@if (instructorService.error()) {
+  <div class="empty err" role="alert"><h3>Could not load instructors</h3><p>{{ instructorService.error() }}</p></div>
+} @else {
+  <div class="tplate rv">
+    <table class="tbl">
+      <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Sections</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        @for (i of paged(); track i.instructorid) {
+          <tr>
+            <td><b>{{ i.fullname }}</b></td>
+            <td>{{ i.email }}</td>
+            <td>{{ departmentName(i) }}</td>
+            <td>{{ sectionCount(i) }}</td>
+            <td>
+              <div class="acts-cell">
+                <button class="btn small" type="button" (click)="openEdit(i)">Edit</button>
+                <button class="btn small danger" type="button" (click)="remove(i)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="tbl-empty">{{ instructorService.loading() ? 'Loading...' : q() ? 'No instructors match your search.' : 'No instructors yet.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination [total]="filtered().length" [size]="pageSize" [page]="current()" label="instructors" (pageChange)="page.set($event)" />
+}

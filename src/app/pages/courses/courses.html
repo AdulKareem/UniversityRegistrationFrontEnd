@@ -1,9 +1,9 @@
 <section class="page-top">
   <div class="shell page-head">
-    <span class="eyebrow rv">Course catalogue</span>
-    <h1 class="rv d1">{{ activeDepartment()?.name ?? 'All courses' }}</h1>
+    <span class="eyebrow rv"><app-icon name="book" />Course catalogue</span>
+    <h1 class="rv d1">{{ activeDepartment()?.departmentname ?? 'All courses' }}</h1>
     <p class="lede rv d2">
-      {{ activeDepartment()?.description ?? 'Search by name or code, then filter by department and credit hours.' }}
+      Search by name or code, then filter by department and credit hours.
     </p>
   </div>
 </section>
@@ -19,8 +19,8 @@
         <label class="flabel" for="dept">Department</label>
         <select id="dept" class="field" [value]="department()" (change)="department.set(value($event))">
           <option value="">All departments</option>
-          @for (d of departmentService.departments(); track d.id) {
-            <option [value]="d.id" [selected]="department() === '' + d.id">{{ d.name }}</option>
+          @for (d of departmentService.departments(); track d.departmentid) {
+            <option [value]="d.departmentid" [selected]="department() === '' + d.departmentid">{{ d.departmentname }}</option>
           }
         </select>
       </div>
@@ -43,9 +43,14 @@
     </div>
 
     @if (loading()) {
-      <p class="muted rv" aria-live="polite">Loading courses...</p>
+      <div class="cgrid" aria-busy="true" aria-live="polite">
+        <span class="sr-only">Loading courses...</span>
+        @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+          <div class="plate ccard skel-card" aria-hidden="true"><div class="skel title" style="margin-top: 0"></div><div class="skel line"></div><div class="skel line w80"></div><div class="skel line w60"></div><div class="skel pill"></div></div>
+        }
+      </div>
     } @else if (error()) {
-      <div class="empty mt rv">
+      <div class="empty err mt rv" role="alert">
         <h3>Could not load courses</h3>
         <p>{{ error() }}</p>
       </div>
@@ -53,16 +58,17 @@
       <p class="muted rv" aria-live="polite">{{ results().length }} {{ results().length === 1 ? 'course' : 'courses' }} found</p>
 
       @if (results().length) {
-        <div class="grid c3 mt">
-          @for (c of results(); track c.courseid) {
+        <div class="cgrid mt" id="course-grid">
+          @for (c of paged(); track c.courseid) {
             <app-course-card class="rv" [course]="c" />
           }
         </div>
+        <app-pagination [total]="results().length" [size]="pageSize" [page]="current()" (pageChange)="go($event)" />
       } @else {
         <div class="empty mt rv">
           <h3>No courses match your filters</h3>
           <p>Try a different name or code, or clear the filters to see the full catalogue.</p>
-          <button class="btn solid" type="button" (click)="clear()">Clear filters</button>
+          <button class="btn solid" type="button" (click)="clear()"><app-icon name="edit" />Clear filters</button>
         </div>
       }
     }

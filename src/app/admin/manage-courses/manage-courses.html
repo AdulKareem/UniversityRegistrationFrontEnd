@@ -15,15 +15,16 @@
       <tr><th>Code</th><th>Name</th><th>Department</th><th>Credits</th><th><span class="sr-only">Actions</span></th></tr>
     </thead>
     <tbody>
-      @for (c of rows(); track c.id) {
+      @if (courseService.loading()) { <tr><td colspan="5" class="tbl-empty">Loading courses...</td></tr> }
+      @for (c of rows(); track c.courseid) {
         <tr>
-          <td><span class="ccode">{{ c.code }}</span></td>
-          <td>{{ c.name }}</td>
-          <td>{{ courseService.departmentName(c) }}</td>
-          <td>{{ c.creditHours }}</td>
+          <td><span class="ccode">{{ c.coursecode }}</span></td>
+          <td>{{ c.coursename }}</td>
+          <td>{{ departmentName(c) }}</td>
+          <td>{{ c.credithours }}</td>
           <td>
             <div class="acts-cell">
-              <a class="btn small" [routerLink]="['/admin/courses/edit', c.id]">Edit</a>
+              <a class="btn small" [routerLink]="['/admin/courses/edit', c.courseid]">Edit</a>
               <button class="btn small danger" type="button" (click)="remove(c)">Delete</button>
             </div>
           </td>

@@ -1,44 +1,76 @@
-import { Service } from '@angular/core';
-import { SECTIONS } from '../data/mock-data';
-import { nextId, persisted } from '../data/persisted';
-import { Section } from '../models/models';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs';
+import { API_URL } from '../config/api';
+import { Section, SectionInput, SectionSchedule, SectionScheduleInput } from '../models/models';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class SectionService {
-  readonly sections = persisted<Section>('sections', SECTIONS);
+  private http = inject(HttpClient);
+  private apiUrl = `${API_URL}/Sections`;
+
+  readonly sections = signal<Section[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  loadSections() {
+    this.loading.set(true);
+    this.error.set(null);
+    this.http.get<Section[]>(this.apiUrl).subscribe({
+      next: (list) => {
+        this.sections.set(list);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load sections. Make sure the API is running.');
+        this.loading.set(false);
+      },
+    });
+  }
 
   byId(id: number) {
-    return this.sections().find((s) => s.id === id);
+    return this.sections().find((s) => s.sectionid === id);
   }
 
   forCourse(courseId: number) {
-    return this.sections().filter((s) => s.courseId === courseId);
+    return this.sections().filter((s) => s.courseid === courseId);
   }
 
+  /** Meeting times of every section of a course (SECTIONSCHEDULE_PACKAGE.GetSchedulesByCourse). */
+  schedulesForCourse(courseId: number) {
+    return this.http.get<SectionSchedule[]>(`${API_URL}/SectionSchedules/course/${courseId}`);
+  }
+
+  createSchedule(value: SectionScheduleInput) {
+    return this.http.post<SectionSchedule>(`${API_URL}/SectionSchedules`, value);
+  }
+
+  deleteSchedule(id: number) {
+    return this.http.delete<void>(`${API_URL}/SectionSchedules/${id}`);
+  }
+
+  /** The database already computes AVAILABLESEATS; fall back to capacity - registered. */
   seatsLeft(s: Section) {
-    return Math.max(0, s.capacity - s.enrolled);
+    return Math.max(0, s.availableseats ?? s.capacity - (s.registeredcount ?? 0));
   }
 
   seatsLeftForCourse(courseId: number) {
     return this.forCourse(courseId).reduce((sum, s) => sum + this.seatsLeft(s), 0);
   }
 
-  /** Called by the registration service when a seat is taken (+1) or released (-1). */
-  adjust(sectionId: number, delta: number) {
-    this.sections.update((l) =>
-      l.map((s) => (s.id === sectionId ? { ...s, enrolled: Math.max(0, s.enrolled + delta) } : s)),
-    );
+  createSection(value: SectionInput) {
+    return this.http.post<Section>(this.apiUrl, value).pipe(tap(() => this.loadSections()));
   }
 
-  save(value: Omit<Section, 'id' | 'enrolled'>, id?: number) {
-    if (id) {
-      this.sections.update((l) => l.map((s) => (s.id === id ? { ...s, ...value } : s)));
-    } else {
-      this.sections.update((l) => [...l, { id: nextId(l), enrolled: 0, ...value }]);
-    }
+  updateSection(id: number, value: SectionInput) {
+    return this.http
+      .put<void>(`${this.apiUrl}/${id}`, { sectionid: id, ...value })
+      .pipe(tap(() => this.loadSections()));
   }
 
-  remove(id: number) {
-    this.sections.update((l) => l.filter((s) => s.id !== id));
+  deleteSection(id: number) {
+    return this.http
+      .delete<void>(`${this.apiUrl}/${id}`)
+      .pipe(tap(() => this.sections.update((l) => l.filter((s) => s.sectionid !== id))));
   }
 }

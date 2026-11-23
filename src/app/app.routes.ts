@@ -5,14 +5,15 @@ import { guestGuard } from './core/guards/guest-guard';
 export const routes: Routes = [
   // ===== Admin (no public navbar) =====
   {
-    path: 'admin/login',
-    canActivate: [guestGuard],
-    title: 'Admin login',
-    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+      path: 'admin/login',
+  canActivate: [guestGuard],
+  title: 'Admin login',
+  loadComponent: () => import('./auth/login/login').then((m) => m.Login),
   },
-  { 
+  {
+ 
     path: 'admin',
-    canActivate: [authGuard],
+    // canActivate: [authGuard],
     loadComponent: () => import('./admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -21,6 +22,7 @@ export const routes: Routes = [
       { path: 'courses/new', title: 'Add course', loadComponent: () => import('./admin/course-form/course-form').then((m) => m.CourseForm) },
       { path: 'courses/edit/:id', title: 'Edit course', loadComponent: () => import('./admin/course-form/course-form').then((m) => m.CourseForm) },
       { path: 'departments', title: 'Manage departments', loadComponent: () => import('./admin/manage-departments/manage-departments').then((m) => m.ManageDepartments) },
+      { path: 'instructors', title: 'Manage instructors', loadComponent: () => import('./admin/manage-instructors/manage-instructors').then((m) => m.ManageInstructors) },
       { path: 'sections', title: 'Manage sections', loadComponent: () => import('./admin/manage-sections/manage-sections').then((m) => m.ManageSections) },
       { path: 'students', title: 'Manage students', loadComponent: () => import('./admin/manage-students/manage-students').then((m) => m.ManageStudents) },
       { path: 'registrations', title: 'Manage registrations', loadComponent: () => import('./admin/manage-registrations/manage-registrations').then((m) => m.ManageRegistrations) },

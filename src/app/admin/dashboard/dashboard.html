@@ -1,19 +1,21 @@
+@if (error()) { <div class="alert err" role="alert" style="margin-bottom: 20px">{{ error() }}</div> }
+
 <div class="kpis">
   <div class="kpi rv">
     <div class="tile t-jade"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /></svg></div>
-    <span class="lab">Students</span><b>{{ stats().students }}</b>
+    <span class="lab">Students</span><b>{{ stats()?.totalstudents ?? 0 }}</b>
   </div>
   <div class="kpi rv d1">
     <div class="tile t-sky"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5" /></svg></div>
-    <span class="lab">Courses</span><b>{{ stats().courses }}</b>
+    <span class="lab">Courses</span><b>{{ stats()?.totalcourses ?? 0 }}</b>
   </div>
   <div class="kpi rv d2">
     <div class="tile t-coral"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h11" /></svg></div>
-    <span class="lab">Sections</span><b>{{ stats().sections }}</b>
+    <span class="lab">Sections</span><b>{{ stats()?.totalsections ?? 0 }}</b>
   </div>
   <div class="kpi rv d3">
     <div class="tile t-jade"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" /></svg></div>
-    <span class="lab">Active registrations</span><b>{{ stats().registrations }}</b>
+    <span class="lab">Active registrations</span><b>{{ stats()?.totalregistrations ?? 0 }}</b>
   </div>
 </div>
 
@@ -22,8 +24,8 @@
     <h3>Seat availability</h3>
     <p>How many sections can still take students.</p>
     <div class="row mt">
-      <span class="badge ok"><i></i>{{ stats().withSeats }} sections with seats</span>
-      <span class="badge full"><i></i>{{ stats().full }} full sections</span>
+      <span class="badge ok"><i></i>{{ stats()?.sectionswithavailableseats ?? 0 }} sections with seats</span>
+      <span class="badge full"><i></i>{{ stats()?.fullsections ?? 0 }} full sections</span>
     </div>
     <div class="factions"><a class="btn small" routerLink="/admin/sections">Manage sections</a></div>
   </section>

@@ -2,28 +2,41 @@
   <div class="shell page-head">
     <span class="eyebrow rv">Departments</span>
     <h1 class="rv d1">Choose a department.</h1>
-    <p class="lede rv d2">Each department lists its own courses, sections and instructors.</p>
+    <p class="lede rv d2">Open a department to see all the courses it offers.</p>
   </div>
 </section>
 
 <section class="page-body">
   <div class="shell">
-    <div class="grid c3">
-      @for (d of departmentService.departments(); track d.id; let i = $index) {
-        <a class="plate deptcard rv" [class]="'plate deptcard rv d' + (i % 3)" [routerLink]="['/courses']" [queryParams]="{ department: d.id }">
-          <div class="tile" [class]="'tile ' + d.tone">
-            <svg viewBox="0 0 24 24"><path [attr.d]="d.icon" /></svg>
+    @if (departmentService.loading()) {
+      <div class="grid c3" aria-busy="true" aria-live="polite">
+        <span class="sr-only">Loading departments...</span>
+        @for (n of [1, 2, 3]; track n) {
+          <div class="plate" aria-hidden="true"><div class="skel" style="width: 54px; height: 54px; border-radius: 16px"></div><div class="skel title"></div><div class="skel line w40"></div></div>
+        }
+      </div>
+    } @else if (departmentService.error()) {
+      <div class="empty err" role="alert">
+        <h3>Could not load departments</h3>
+        <p>{{ departmentService.error() }}</p>
+      </div>
+    } @else {
+      <div class="grid c3">
+        @for (d of departmentService.departments(); track d.departmentid; let i = $index) {
+          <a class="plate deptcard rv" [class]="'plate deptcard rv d' + (i % 3)" [routerLink]="['/courses']" [queryParams]="{ department: d.departmentid }">
+            <div class="tile" [class]="'tile ' + style(d.departmentid).tone">
+              <svg viewBox="0 0 24 24"><path [attr.d]="style(d.departmentid).icon" /></svg>
+            </div>
+            <h3>{{ d.departmentname }}</h3>
+            <div class="meta">{{ count(d.departmentid) }} {{ count(d.departmentid) === 1 ? 'course' : 'courses' }}</div>
+          </a>
+        } @empty {
+          <div class="empty" style="grid-column: 1 / -1">
+            <h3>No departments yet</h3>
+            <p>Departments added by the administrator will appear here.</p>
           </div>
-          <h3>{{ d.name }}</h3>
-          <p>{{ d.description }}</p>
-          <div class="meta">{{ count(d.id) }} {{ count(d.id) === 1 ? 'course' : 'courses' }}</div>
-        </a>
-      } @empty {
-        <div class="empty" style="grid-column: 1 / -1">
-          <h3>No departments yet</h3>
-          <p>Departments added by the administrator will appear here.</p>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    }
   </div>
 </section>

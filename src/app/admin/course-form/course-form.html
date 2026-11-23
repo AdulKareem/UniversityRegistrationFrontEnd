@@ -10,7 +10,7 @@
     <a class="btn solid" routerLink="/admin/courses">Back to courses</a>
   </div>
 } @else if (loadingCourse()) {
-  <p class="muted rv" aria-live="polite">Loading course...</p>
+  <p class="ui-loading rv" role="status" aria-live="polite"><span class="ui-spinner" aria-hidden="true"><i></i><i></i><i></i></span>Loading course...</p>
 } @else {
   <form class="plate rv" style="max-width: 820px" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     @if (error()) { <div class="alert err" role="alert" style="margin-bottom: 20px">{{ error() }}</div> }
@@ -18,7 +18,7 @@
       <div class="fgroup">
         <label class="flabel" for="code">Course code</label>
         <input id="code" class="field" type="text" formControlName="coursecode" placeholder="CS101" [class.invalid]="invalid('coursecode')" />
-        @if (invalid('coursecode')) { <span class="ferr">Enter a code (max 12 characters).</span> }
+        @if (invalid('coursecode')) { <span class="ferr">Enter a code (max 20 characters).</span> }
       </div>
       <div class="fgroup">
         <label class="flabel" for="credits">Credit hours</label>
@@ -34,19 +34,19 @@
         <label class="flabel" for="dept">Department</label>
         <select id="dept" class="field" formControlName="departmentid" [class.invalid]="invalid('departmentid')">
           <option [ngValue]="0">Choose a department</option>
-          @for (d of departments.departments(); track d.id) {
-            <option [ngValue]="d.id">{{ d.name }}</option>
+          @for (d of departments.departments(); track d.departmentid) {
+            <option [ngValue]="d.departmentid">{{ d.departmentname }}</option>
           }
         </select>
         @if (invalid('departmentid')) { <span class="ferr">Choose a department.</span> }
       </div>
       <div class="fgroup full">
-        <label class="flabel" for="desc">Description</label>
+        <label class="flabel" for="desc">Description (optional)</label>
         <textarea id="desc" class="field" formControlName="coursedescription" [class.invalid]="invalid('coursedescription')"></textarea>
-        @if (invalid('coursedescription')) { <span class="ferr">Write at least 10 characters.</span> }
+        @if (invalid('coursedescription')) { <span class="ferr">Use at most 1000 characters.</span> }
       </div>
       <label class="row full" style="cursor: pointer">
-        <input type="checkbox" formControlName="isfeatured" /> <span>Show this course in "Featured courses" on the home page</span>
+        <input type="checkbox" class="ui-switch" role="switch" formControlName="isfeatured" /> <span>Show this course in "Featured courses" on the home page</span>
       </label>
     </div>
     <div class="factions">

@@ -3,7 +3,7 @@
     <span class="eyebrow rv">My courses</span>
     <h1 class="rv d1">Your registrations.</h1>
     @if (students.current(); as st) {
-      <p class="lede rv d2">{{ st.name }} &middot; ID {{ st.universityId }} &middot; {{ st.major }}</p>
+      <p class="lede rv d2">{{ st.fullname }} &middot; ID {{ st.universityid }} &middot; {{ st.major }}</p>
     }
   </div>
 </section>
@@ -16,35 +16,43 @@
         <button class="btn small" type="button" (click)="switchStudent()">Not you? Switch student</button>
       </div>
 
-      @for (r of rows(); track r.reg.id) {
+      @if (loading()) {
+        <div aria-busy="true" aria-live="polite">
+          <span class="sr-only">Loading your registrations...</span>
+          @for (n of [1, 2]; track n) {
+            <div class="skel-row" aria-hidden="true"><div class="skel pill" style="margin-top: 0"></div><div class="skel title"></div><div class="skel line w60"></div></div>
+          }
+        </div>
+      }
+      @for (r of rows(); track r.registrationid) {
         <div class="plate rv" style="margin-bottom: 18px">
           <div class="row between">
             <div class="row">
-              <span class="ccode">{{ r.course!.code }}</span>
-              @if (r.reg.status === 'Active') {
-                <span class="badge ok"><i></i>Active</span>
+              <span class="ccode">{{ r.coursecode }}</span>
+              @if (r.registrationstatus === 'Registered') {
+                <span class="badge ok"><i></i>Registered</span>
               } @else {
                 <span class="badge full"><i></i>Cancelled</span>
               }
             </div>
             <div class="row">
-              <button class="btn small" type="button" [attr.aria-expanded]="expanded() === r.reg.id" (click)="toggle(r.reg.id)">
-                {{ expanded() === r.reg.id ? 'Hide details' : 'View details' }}
+              <button class="btn small" type="button" [attr.aria-expanded]="expanded() === r.registrationid" (click)="toggle(r.registrationid)">
+                {{ expanded() === r.registrationid ? 'Hide details' : 'View details' }}
               </button>
-              @if (r.reg.status === 'Active') {
-                <button class="btn small danger" type="button" (click)="cancel(r.reg.id, r.course!.name)">Cancel</button>
+              @if (r.registrationstatus === 'Registered') {
+                <button class="btn small danger" type="button" (click)="cancel(r.registrationid, r.coursename)">Cancel</button>
               }
             </div>
           </div>
-          <h3 style="font-size: 1.35rem; margin: 14px 0 6px">{{ r.course!.name }}</h3>
-          <p class="muted">{{ r.section!.name }} &middot; {{ r.section!.instructor }} &middot; {{ r.section!.schedule }} &middot; {{ r.course!.creditHours }} credit hours</p>
+          <h3 style="font-size: 1.35rem; margin: 14px 0 6px">{{ r.coursename }}</h3>
+          <p class="muted">Section {{ r.sectionnumber }} &middot; {{ r.instructorname }} &middot; {{ r.credithours }} credit hours</p>
 
-          @if (expanded() === r.reg.id) {
+          @if (expanded() === r.registrationid) {
             <dl class="kv mt">
-              <dt>Registration no.</dt><dd>#{{ r.reg.id }}</dd>
-              <dt>Registered on</dt><dd>{{ r.reg.date }}</dd>
-              <dt>Status</dt><dd>{{ r.reg.status }}</dd>
-              <dt>Section capacity</dt><dd>{{ r.section!.capacity }} seats</dd>
+              <dt>Registration no.</dt><dd>#{{ r.registrationid }}</dd>
+              <dt>Registered on</dt><dd>{{ r.registrationdate | date: 'mediumDate' }}</dd>
+              <dt>Status</dt><dd>{{ r.registrationstatus }}</dd>
+              <dt>Department</dt><dd>{{ r.departmentname }}</dd>
             </dl>
           }
         </div>

@@ -1,49 +1,61 @@
-import { Service, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Result } from '../models/models';
+import { map } from 'rxjs';
+import { API_URL } from '../config/api';
+import { LoginResponse } from '../models/models';
 
-const KEY = 'ucr.v1.adminToken';
+const TOKEN_KEY = 'ucr.token';
+const NAME_KEY = 'ucr.username';
 
 /**
- * DEMO authentication (no backend yet): admin / Admin@123.
- * Replace login() with a call to the Web API and store the returned JWT.
+ * Admin login against the USERS table. The API (USER_PACKAGE.GetUserForLogin)
+ * checks the password hash and returns a token that is sent on every request.
  */
-@Service()
+@Injectable({ providedIn: 'root' })
 export class AuthService {
+  private http = inject(HttpClient);
   private router = inject(Router);
-  private readonly token = signal<string | null>(this.read());
-  readonly isLoggedIn = computed(() => !!this.token());
-  readonly username = signal('admin');
 
-  private read(): string | null {
+  readonly token = signal<string | null>(this.read(TOKEN_KEY));
+  readonly username = signal(this.read(NAME_KEY) ?? 'admin');
+  readonly isLoggedIn = computed(() => !!this.token());
+
+  private read(key: string): string | null {
     try {
-      return localStorage.getItem(KEY);
+      return localStorage.getItem(key);
     } catch {
       return null;
     }
   }
 
-  login(user: string, password: string): Result {
-    const name = user.trim().toLowerCase();
-    if ((name === 'admin' || name === 'admin@university.edu') && password === 'Admin@123') {
-      this.token.set('demo-token');
-      try {
-        localStorage.setItem(KEY, 'demo-token');
-      } catch {
-        /* ignore */
-      }
-      return { ok: true, message: 'Welcome back.' };
+  private write(key: string, value: string | null) {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch {
+      /* storage blocked */
     }
-    return { ok: false, message: 'Invalid username or password.' };
+  }
+
+  login(usernameOrEmail: string, password: string) {
+    return this.http
+      .post<LoginResponse>(`${API_URL}/Auth/login`, { usernameOrEmail: usernameOrEmail.trim(), password })
+      .pipe(
+        map((res) => {
+          this.token.set(res.token);
+          this.username.set(res.user?.username ?? usernameOrEmail);
+          this.write(TOKEN_KEY, res.token);
+          this.write(NAME_KEY, this.username());
+          return res;
+        }),
+      );
   }
 
   logout() {
     this.token.set(null);
-    try {
-      localStorage.removeItem(KEY);
-    } catch {
-      /* ignore */
-    }
+    this.write(TOKEN_KEY, null);
+    this.write(NAME_KEY, null);
     this.router.navigate(['/admin/login']);
   }
 }

@@ -1,10 +1,10 @@
-import { Service } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 /**
  * Scroll-reveal for every element with class "rv" (the template's fade-up animation).
  * Works for all pages automatically: no directive to import anywhere.
  */
-@Service()
+@Injectable({ providedIn: 'root' })
 export class RevealService {
   private started = false;
 

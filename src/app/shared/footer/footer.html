@@ -1,14 +1,34 @@
 <footer class="foot">
   <div class="shell">
-    <div class="footbar">
-      <p>&copy; {{ year }} {{ site.fullName }}</p>
-      <p>
-        <a routerLink="/courses">Courses</a>
-        <a routerLink="/about">About</a>
-        <a routerLink="/contact">Contact</a>
-        <a routerLink="/admin/login">Admin login</a>
-      </p>
-      <p>Design by <a rel="nofollow noopener" href="https://templatemo.com" target="_blank">TemplateMo</a></p>
+    <div class="foot-grid">
+      <div>
+        <a class="brand" routerLink="/"><span class="mark" aria-hidden="true"></span>{{ site.name }}</a>
+        <p>Browse the catalogue, compare sections and seats, and register online without the queue.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h4>Pages</h4>
+        <ul class="cols">
+          <li><a routerLink="/courses"><app-icon name="book" />Courses</a></li>
+          <li><a routerLink="/register-student"><app-icon name="user-plus" />Register</a></li>
+          <li><a routerLink="/departments"><app-icon name="institution" />Departments</a></li>
+          <li><a routerLink="/my-courses"><app-icon name="cap" />My courses</a></li>
+          <li><a routerLink="/about"><app-icon name="info" />About</a></li>
+          <li><a routerLink="/admin/login"><app-icon name="lock" />Admin</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h4>Registrar's office</h4>
+        <ul>
+          <li><app-icon name="mail" />{{ site.email }}</li>
+          <li><app-icon name="phone" />{{ site.phone }}</li>
+          <li><app-icon name="pin" />{{ site.address }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; {{ year }} {{ site.fullName }}</span>
+      <button class="to-top ui-tip" type="button" data-tip="Back to top" aria-label="Back to top" (click)="toTop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
+      <span>Based on a design by <a rel="nofollow noopener" href="https://templatemo.com" target="_blank">TemplateMo</a></span>
     </div>
   </div>
 </footer>

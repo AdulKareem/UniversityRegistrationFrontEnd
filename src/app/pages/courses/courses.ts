@@ -4,10 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { CourseService } from '../../core/services/course';
 import { DepartmentService } from '../../core/services/department';
 import { CourseCard } from '../../shared/course-card/course-card';
+import { Icon } from '../../shared/icon/icon';
+import { Pagination } from '../../shared/pagination/pagination';
 
 @Component({
   selector: 'app-courses',
-  imports: [CourseCard],
+  imports: [CourseCard, Pagination, Icon],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
 })
@@ -46,6 +48,22 @@ export class Courses implements OnInit {
     return list;
   });
 
+  /** 8 cards per page = two tidy rows of four; the page goes back to 1 whenever a filter changes */
+  readonly pageSize = 8;
+  readonly page = linkedSignal(() => {
+    this.q();
+    this.department();
+    this.credits();
+    this.sort();
+    return 1;
+  });
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.results().length / this.pageSize)));
+  readonly current = computed(() => Math.min(this.page(), this.pageCount()));
+  readonly paged = computed(() => {
+    const start = (this.current() - 1) * this.pageSize;
+    return this.results().slice(start, start + this.pageSize);
+  });
+
   readonly creditOptions = computed(() =>
     [...new Set(this.courseService.courses().map((c) => c.credithours))].sort((a, b) => a - b),
   );
@@ -57,10 +75,16 @@ export class Courses implements OnInit {
 
   ngOnInit() {
     this.courseService.loadCourses();
+    this.departmentService.loadDepartments();
   }
 
   value(event: Event) {
     return (event.target as HTMLInputElement).value;
+  }
+
+  go(page: number) {
+    this.page.set(page);
+    document.getElementById('course-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   clear() {

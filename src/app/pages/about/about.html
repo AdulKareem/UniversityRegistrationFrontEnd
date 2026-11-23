@@ -2,7 +2,7 @@
   <div class="shell page-head">
     <span class="eyebrow rv">About</span>
     <h1 class="rv d1">Registration without the queue.</h1>
-    <p class="lede rv d2">{{ site.fullName }} lets students browse the catalogue, compare sections and register online, while administrators keep courses, sections and seats up to date.</p>
+    <p class="lede rv d2">{{ site.fullName }} lets students browse the catalogue, compare sections and register online, while administrators keep courses, sections and registrations up to date.</p>
   </div>
 </section>
 
@@ -22,7 +22,7 @@
       <article class="plate rv d2">
         <div class="tile t-sky" style="margin-bottom: 16px"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M8 4v16" /></svg></div>
         <h3>Always accurate</h3>
-        <p>Seats are checked before every registration, full sections are closed automatically and cancelling releases the seat at once.</p>
+        <p>The database checks seats and duplicate courses before every registration, full sections are closed automatically and cancelling releases the seat at once.</p>
       </article>
     </div>
 
@@ -30,6 +30,19 @@
       <div class="stat"><b [appCountUp]="departments.departments().length">0</b><span>academic departments</span></div>
       <div class="stat"><b [appCountUp]="courses.courses().length">0</b><span>courses in the catalogue</span></div>
       <div class="stat"><b [appCountUp]="3" suffix=" steps">0</b><span>from browsing to registered</span></div>
+    </div>
+
+    <div class="center mt">
+      <span class="eyebrow rv"><app-icon name="info" />FAQ</span>
+      <h2 class="h2 rv">Quick answers.</h2>
+    </div>
+    <div class="faq">
+      @for (f of faqs; track f.q; let i = $index) {
+        <div class="q rv" [class.open]="faqOpen() === i" role="button" tabindex="0" [attr.aria-expanded]="faqOpen() === i" (click)="toggleFaq(i)" (keydown.enter)="toggleFaq(i)" (keydown.space)="toggleFaq(i); $event.preventDefault()">
+          <div class="qh"><h3>{{ f.q }}</h3><span class="plus" aria-hidden="true"></span></div>
+          <div class="qb"><div><p>{{ f.a }}</p></div></div>
+        </div>
+      }
     </div>
 
     <div class="close-plate rv mt">

@@ -1,27 +1,28 @@
 <div class="auth-wrap">
+  <div class="ui-aurora ui-aurora--fixed" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="auth-tools"><app-theme-toggle /></div>
   <form class="auth-plate rv" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <a class="brand" routerLink="/"><span class="mark" aria-hidden="true"></span>{{ site.name }}</a>
     <h1>Admin sign in</h1>
-    <p class="muted">Use your administrator account to manage courses, sections and students.</p>
+    <p class="muted">Use your administrator account to manage courses, sections and registrations.</p>
 
     @if (error()) { <div class="alert err" role="alert" style="margin: 18px 0 4px">{{ error() }}</div> }
 
-    <div class="fgroup" style="margin-top: 22px">
+    <div class="fgroup ui-float" style="margin-top: 22px">
       <label class="flabel" for="username">Username or email</label>
-      <input id="username" class="field" type="text" formControlName="username" autocomplete="username" [class.invalid]="invalid('username')" />
+      <input id="username" class="field" type="text" placeholder=" " formControlName="username" autocomplete="username" [class.invalid]="invalid('username')" />
       @if (invalid('username')) { <span class="ferr">Enter your username or email.</span> }
     </div>
-    <div class="fgroup">
+    <div class="fgroup ui-float">
       <label class="flabel" for="password">Password</label>
       <div class="pw">
-        <input id="password" class="field" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" [class.invalid]="invalid('password')" />
+        <input id="password" class="field" placeholder=" " [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" [class.invalid]="invalid('password')" />
         <button type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button>
       </div>
       @if (invalid('password')) { <span class="ferr">Enter your password.</span> }
     </div>
 
-    <button class="btn solid wide" type="submit">Sign in</button>
-    <p class="demo">Demo account: <b>admin</b> / <b>Admin&#64;123</b> (remove once the Web API login is connected)</p>
+    <button class="btn solid wide ui-glow" appRipple type="submit" [disabled]="busy()">{{ busy() ? 'Signing in...' : 'Sign in' }}</button>
     <p class="demo"><a routerLink="/" style="color: var(--jade-ink); font-weight: 600">Back to the website</a></p>
   </form>
 </div>

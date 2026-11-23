@@ -6,6 +6,7 @@ import { DepartmentService } from '../../core/services/department';
 import { ToastService } from '../../core/services/toast';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { apiError } from '../../core/config/api';
 @Component({
   selector: 'app-course-form',
   imports: [ReactiveFormsModule, RouterLink],
@@ -28,17 +29,18 @@ export class CourseForm {
   readonly missing = signal(false);
 
   readonly form = this.fb.group({
-    coursecode: ['', [Validators.required, Validators.maxLength(12)]],
-    coursename: ['', [Validators.required, Validators.minLength(3)]],
+    coursecode: ['', [Validators.required, Validators.maxLength(20)]],
+    coursename: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
     departmentid: [0, [Validators.required, Validators.min(1)]],
     credithours: [3, [Validators.required, Validators.min(1), Validators.max(6)]],
-    coursedescription: ['', [Validators.required, Validators.minLength(10)]],
+    coursedescription: ['', [Validators.maxLength(1000)]], // optional in the database
     isfeatured: [false],
   });
 
   constructor() {
-    // needed so codeTaken() can check against the loaded list
+    // the course list is needed so codeTaken() can check it; departments fill the dropdown
     this.courses.loadCourses();
+    this.departments.loadDepartments();
 
     if (this.editId) {
       this.loadingCourse.set(true);
@@ -83,6 +85,7 @@ export class CourseForm {
 
     const value = {
       ...raw,
+      coursedescription: raw.coursedescription.trim() || null,
       coursecode: raw.coursecode.trim().toUpperCase(),
       isfeatured: raw.isfeatured ? 1 : 0, // the API stores 0/1, not true/false
     };
@@ -100,9 +103,7 @@ request.subscribe({
   },
   error: (err: HttpErrorResponse) => {
     this.saving.set(false);
-    this.error.set(
-      err.error?.message ?? err.error?.title ?? 'Could not save the course. Please try again.',
-    );
+    this.error.set(apiError(err, 'Could not save the course. Please try again.'));
   },
 });
   }

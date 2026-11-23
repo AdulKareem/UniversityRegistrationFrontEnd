@@ -1,16 +1,16 @@
-<article class="plate ccard">
-  <div class="top-row">
-    <span class="ccode">{{ course().code }}</span>
-    @if (seats() > 0) {
-      <span class="badge ok"><i></i>{{ seats() }} seats left</span>
-    } @else {
-      <span class="badge full"><i></i>Full</span>
+<article class="plate ccard" [class]="look().tone" appTilt appSpotlight>
+  <div class="chead">
+    <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="look().icon" /></svg></span>
+    @if (course().isfeatured === 1) {
+      <span class="badge ok"><i></i>Featured</span>
     }
+    <span class="ccode">{{ course().coursecode }}</span>
   </div>
-  <h3>{{ course().name }}</h3>
-  <p class="desc">{{ course().description }}</p>
-  <div class="foot-row">
-    <span>{{ department() }} &middot; {{ course().creditHours }} credit hours</span>
+  <h3>{{ course().coursename }}</h3>
+  <p class="desc">{{ course().coursedescription || 'No description yet.' }}</p>
+  <div class="cmeta">
+    <span><app-icon name="institution" />{{ department() }}</span>
+    <span><app-icon name="clock" />{{ course().credithours }} credit hours</span>
   </div>
-  <a class="btn solid small" [routerLink]="['/courses', course().id]">View course</a>
+  <a class="btn solid small" appRipple [routerLink]="['/courses', course().courseid]" [attr.aria-label]="'View course ' + course().coursename">View course<app-icon class="ic-go" name="arrow-right" /></a>
 </article>

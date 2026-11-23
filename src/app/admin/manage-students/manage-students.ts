@@ -1,11 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { apiError } from '../../core/config/api';
+import { Student } from '../../core/models/models';
 import { ConfirmService } from '../../core/services/confirm';
 import { DepartmentService } from '../../core/services/department';
-import { RegistrationService } from '../../core/services/registration';
 import { StudentService } from '../../core/services/student';
 import { ToastService } from '../../core/services/toast';
-import { Student } from '../../core/models/models';
 
 @Component({
   selector: 'app-manage-students',
@@ -13,41 +13,46 @@ import { Student } from '../../core/models/models';
   templateUrl: './manage-students.html',
   styleUrl: './manage-students.css',
 })
-export class ManageStudents {
+export class ManageStudents implements OnInit {
   private fb = inject(NonNullableFormBuilder);
   readonly studentService = inject(StudentService);
   readonly departments = inject(DepartmentService);
-  private registrations = inject(RegistrationService);
   private confirmService = inject(ConfirmService);
   private toast = inject(ToastService);
 
   readonly q = signal('');
   readonly editing = signal<number | null>(null);
   readonly submitted = signal(false);
+  readonly saving = signal(false);
 
   readonly rows = computed(() => {
     const q = this.q().trim().toLowerCase();
     return this.studentService
       .students()
-      .filter((s) => !q || s.name.toLowerCase().includes(q) || s.universityId.includes(q) || s.email.toLowerCase().includes(q));
+      .filter((s) => !q || s.fullname.toLowerCase().includes(q) || s.universityid.toLowerCase().includes(q) || s.email.toLowerCase().includes(q));
   });
 
   readonly form = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(3)]],
-    universityId: ['', [Validators.required, Validators.pattern(/^[0-9]{6,12}$/)]],
-    email: ['', [Validators.required, Validators.email]],
-    major: ['', Validators.required],
+    fullname: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
+    universityid: ['', [Validators.required, Validators.maxLength(20)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    departmentid: [0, [Validators.required, Validators.min(1)]],
   });
 
-  invalid(name: 'name' | 'universityId' | 'email' | 'major') {
+  ngOnInit() {
+    this.studentService.loadStudents();
+    this.departments.loadDepartments();
+  }
+
+  invalid(name: 'fullname' | 'universityid' | 'email' | 'departmentid') {
     const c = this.form.controls[name];
     return c.invalid && (c.touched || this.submitted());
   }
 
   openEdit(s: Student) {
-    this.editing.set(s.id);
+    this.editing.set(s.studentid);
     this.submitted.set(false);
-    this.form.reset({ name: s.name, universityId: s.universityId, email: s.email, major: s.major });
+    this.form.reset({ fullname: s.fullname, universityid: s.universityid, email: s.email, departmentid: s.departmentid });
   }
 
   close() {
@@ -62,21 +67,30 @@ export class ManageStudents {
       this.form.markAllAsTouched();
       return;
     }
-    const result = this.studentService.update(id, this.form.getRawValue());
-    if (!result.ok) {
-      this.toast.error(result.message);
-      return;
-    }
-    this.toast.success(result.message);
-    this.close();
+    this.saving.set(true);
+    this.studentService.update(id, this.form.getRawValue()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.toast.success('Student updated.');
+        this.close();
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.toast.error(apiError(err, 'Could not update the student.'));
+      },
+    });
   }
 
   async remove(s: Student) {
-    const ok = await this.confirmService.ask(`Delete ${s.name} and all of their registrations?`, { title: 'Delete student', confirmLabel: 'Delete' });
+    const ok = await this.confirmService.ask(`Delete ${s.fullname}?`, { title: 'Delete student', confirmLabel: 'Delete' });
     if (!ok) return;
-    this.registrations.removeForStudent(s.id);
-    this.studentService.remove(s.id);
-    this.toast.success('Student deleted.');
-    if (this.editing() === s.id) this.close();
+    this.studentService.remove(s.studentid).subscribe({
+      next: () => {
+        this.toast.success('Student deleted.');
+        if (this.editing() === s.studentid) this.close();
+      },
+      // the database refuses when the student still has registrations
+      error: (err) => this.toast.error(apiError(err, 'Could not delete the student.')),
+    });
   }
 }

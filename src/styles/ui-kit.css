@@ -1,0 +1,252 @@
+/* ==========================================================
+   UI KIT · Phase 2 · animated component library
+   Original components in the spirit of Uiverse-style elements.
+   Every class is opt-in (prefix ui-), uses only the shared tokens
+   (colours, radii, shadows, durations) and animates transform /
+   opacity wherever possible. Logical properties are used so the
+   kit is RTL-ready. No third-party code is copied.
+   ========================================================== */
+
+/* ---------- shared keyframes ---------- */
+@keyframes ui-spin   { to { --ui-angle: 360deg } }
+@keyframes ui-rot    { to { transform: rotate(360deg) } }
+@keyframes ui-float  { 50% { transform: translateY(-10px) } }
+@keyframes ui-grow   { from { transform: scaleX(0) } }
+@keyframes ui-shake  { 20% { transform: translateX(-5px) } 40% { transform: translateX(4px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(2px) } }
+@keyframes ui-pop-in { from { opacity: 0; transform: translateY(-4px) } }
+
+/* ==========================================================
+   1 · BUTTONS
+   ========================================================== */
+
+/* rotating gradient ring that appears on hover / keyboard focus */
+.ui-glow { position: relative }
+.ui-glow::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--ui-angle), var(--ring-1), var(--ring-2), var(--ring-3), var(--ring-4), var(--ring-1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0; transition: opacity var(--d-base) var(--ease-out);
+}
+.ui-glow:hover::before, .ui-glow:focus-visible::before { opacity: 1; animation: ui-spin 3s linear infinite }
+.btn.solid.ui-glow:hover {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 14px 30px -10px var(--glow-a), 0 0 38px -10px var(--glow-b);
+}
+
+/* ripple: the directive appends a .ui-ripple-dot at the pointer position */
+.btn.ui-ripple, .ui-ripple { position: relative; overflow: hidden }
+.ui-ripple-dot {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: currentColor; opacity: .26; transform: scale(0);
+  animation: ui-ripple .6s var(--ease-out) forwards;
+}
+@keyframes ui-ripple { to { transform: scale(1); opacity: 0 } }
+
+/* magnetic: the directive writes --mx / --my (px) while the pointer is over the button */
+.btn.ui-magnetic { transition: transform var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out), background-color var(--d-base), border-color var(--d-base), color var(--d-base) }
+.btn.ui-magnetic:hover { transform: translate(var(--mx, 0px), calc(var(--my, 0px) - 2px)) }
+.btn.ui-magnetic:active { transform: translate(var(--mx, 0px), var(--my, 0px)) scale(.97) }
+
+/* ==========================================================
+   2 · CARDS
+   ========================================================== */
+
+/* 3D tilt: the directive writes --rx / --ry (deg). Doubled class beats the older .ccard:hover rule. */
+.ui-tilt.ui-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)) }
+.ui-tilt.ui-tilt:hover { --lift: -6px; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px)) }
+.ui-tilt.is-tilting { transition: transform 90ms linear, box-shadow var(--d-slow) var(--ease-out), border-color var(--d-base); will-change: transform }
+
+/* spotlight border + soft inner glow that follow the cursor (--sx / --sy written by the directive) */
+.ui-spot { position: relative }
+.ui-spot::before, .ui-spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  opacity: 0; transition: opacity var(--d-base) var(--ease-out);
+}
+.ui-spot::before {
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), var(--spot), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.ui-spot::after { background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), var(--spot-soft), transparent 70%) }
+.ui-spot:hover::before, .ui-spot:hover::after { opacity: 1 }
+
+/* glassmorphism surface */
+.ui-glass {
+  background: var(--glass); border: 1px solid var(--line-2); box-shadow: var(--sh-2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* ==========================================================
+   3 · LOADERS
+   ========================================================== */
+
+/* three orbiting arcs */
+.ui-spinner { position: relative; display: inline-block; width: 44px; height: 44px; flex: 0 0 auto }
+.ui-spinner i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--primary-2); animation: ui-rot 1s linear infinite }
+.ui-spinner i:nth-child(2) { inset: 7px; border-top-color: var(--accent); animation-duration: 1.4s; animation-direction: reverse }
+.ui-spinner i:nth-child(3) { inset: 14px; border-top-color: var(--gold); animation-duration: .8s }
+.ui-spinner.small { width: 24px; height: 24px }
+.ui-spinner.small i { border-width: 2px }
+.ui-spinner.small i:nth-child(2) { inset: 4px }
+.ui-spinner.small i:nth-child(3) { inset: 8px }
+.ui-loading { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 28px; color: var(--ink-2); font-weight: 600 }
+
+/* route progress bar (indeterminate; delayed so instant navigations never flash it) */
+.ui-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 130; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity var(--d-base) var(--ease-out) }
+.ui-progress.on { opacity: 1; transition-delay: .15s }
+.ui-progress i { position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, var(--primary-2), var(--accent), var(--gold), transparent); animation: ui-indeterminate 1.1s var(--ease-out) infinite }
+@keyframes ui-indeterminate { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+
+/* bars that grow in from zero when they enter the page (transform only) */
+.seatbar i, .core .meter i, .bar-fill { transform-origin: 0 50%; animation: ui-grow .9s var(--ease-out) both }
+
+/* ==========================================================
+   4 · INPUTS + FORMS
+   ========================================================== */
+
+/* validation: a short shake the moment a field turns invalid, error text slides in */
+.field.invalid { animation: ui-shake .38s var(--ease-out) }
+.ferr { animation: ui-pop-in var(--d-base) var(--ease-out) }
+
+/* floating label: add class ui-float to .fgroup and placeholder=" " to the control.
+   Enabled only where :has() exists; elsewhere the normal label above the field stays. */
+@supports selector(:has(*)) {
+  .fgroup.ui-float { position: relative }
+  .fgroup.ui-float .field { padding-top: 26px; padding-bottom: 9px }
+  .fgroup.ui-float > .flabel {
+    position: absolute; z-index: 2; inset-inline-start: 18px; top: 14px; padding: 0;
+    font-size: 1.02rem; font-weight: 500; line-height: 1.5; color: var(--ink-2); pointer-events: none;
+    transform-origin: 0 0; transition: transform var(--d-base) var(--ease-out), color var(--d-base);
+  }
+  .fgroup.ui-float:focus-within > .flabel,
+  .fgroup.ui-float.is-filled > .flabel,
+  .fgroup.ui-float:has(.field:not(:placeholder-shown)) > .flabel,
+  .fgroup.ui-float:has(.field:-webkit-autofill) > .flabel { transform: translateY(-11px) scale(.78); color: var(--primary-ink); font-weight: 700 }
+  .fgroup.ui-float:has(.field.invalid) > .flabel { color: var(--bad) }
+}
+
+/* search that grows on focus (icon button + input) */
+.ui-search-x { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 99px; background: var(--surface); box-shadow: var(--sh-1); transition: box-shadow var(--d-base), border-color var(--d-base) }
+.ui-search-x .field { width: 0; padding-inline: 0; border: 0; background: transparent; box-shadow: none; transition: width var(--d-slow) var(--ease-out), padding var(--d-slow) var(--ease-out) }
+.ui-search-x .tbtn { border: 0; box-shadow: none; background: transparent }
+.ui-search-x:focus-within { border-color: var(--primary-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-2) 22%, transparent) }
+.ui-search-x:focus-within .field, .ui-search-x .field:not(:placeholder-shown) { width: 240px; padding-inline: 14px; border: 0; box-shadow: none }
+
+/* ==========================================================
+   5 · TOGGLES, CHECKBOXES, RADIOS (native inputs, so keyboard + screen readers just work)
+   ========================================================== */
+.ui-switch, .ui-check, .ui-radio { appearance: none; -webkit-appearance: none; flex: 0 0 auto; margin: 0; cursor: pointer }
+
+.ui-switch.ui-switch { position: relative; width: 48px; height: 28px; border-radius: 99px; background: var(--sunk); border: 1px solid var(--line-2); transition: background-color var(--d-base), border-color var(--d-base), box-shadow var(--d-base) }
+.ui-switch::before { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: 0 2px 6px rgba(18, 20, 43, .3); transition: transform var(--d-base) var(--ease-spring), width var(--d-fast) var(--ease-out) }
+.ui-switch:hover::before { width: 24px }
+.ui-switch:checked { background: linear-gradient(135deg, var(--btn-a), var(--btn-b)); border-color: transparent }
+.ui-switch:checked::before { transform: translateX(20px) }
+.ui-switch:checked:hover::before { transform: translateX(16px) }
+.ui-switch:dir(rtl):checked::before { transform: translateX(-20px) }
+.ui-switch:dir(rtl):checked:hover::before { transform: translateX(-16px) }
+.ui-switch:focus-visible, .ui-check:focus-visible, .ui-radio:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+.ui-switch:focus-visible { border-radius: 99px }
+.ui-switch:disabled, .ui-check:disabled, .ui-radio:disabled { opacity: .5; cursor: not-allowed }
+
+.ui-check.ui-check { display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line-2); background: var(--surface); transition: background-color var(--d-base), border-color var(--d-base), transform var(--d-fast) var(--ease-out) }
+.ui-check:hover { border-color: var(--primary-ink) }
+.ui-check:active { transform: scale(.92) }
+.ui-check::after { content: ""; width: 11px; height: 6px; border: solid var(--on-btn); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) scale(0) translateY(-1px); transition: transform var(--d-base) var(--ease-spring) }
+.ui-check:checked { background: linear-gradient(135deg, var(--btn-a), var(--btn-b)); border-color: transparent }
+.ui-check:checked::after { transform: rotate(-45deg) scale(1) translateY(-1px) }
+
+.ui-radio.ui-radio { display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-2); background: var(--surface); transition: border-color var(--d-base), box-shadow var(--d-base) }
+.ui-radio:hover { border-color: var(--primary-ink) }
+.ui-radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--btn-a), var(--btn-b)); transform: scale(0); transition: transform var(--d-base) var(--ease-spring) }
+.ui-radio:checked { border-color: var(--primary-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-2) 18%, transparent) }
+.ui-radio:checked::after { transform: scale(1) }
+
+/* ==========================================================
+   6 · TOOLTIP, BADGES, TAGS
+   ========================================================== */
+.ui-tip { position: relative; display: inline-flex }
+.ui-tip:not([data-tip])::after { display: none }
+.ui-tip::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 50; padding: 6px 10px; border-radius: 9px;
+  background: var(--tip-bg); color: var(--tip-ink); font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: var(--sh-2);
+  pointer-events: none; opacity: 0; transform: translate(-50%, 6px) scale(.96); transition: opacity var(--d-fast), transform var(--d-base) var(--ease-out);
+}
+.ui-tip--bottom::after { bottom: auto; top: calc(100% + 10px); transform: translate(-50%, -6px) scale(.96) }
+.ui-tip:hover::after { opacity: 1; transform: translate(-50%, 0) scale(1) }
+.ui-tip:has(:focus-visible)::after { opacity: 1; transform: translate(-50%, 0) scale(1) }
+
+/* live badge: pulsing dot with an expanding halo */
+.ui-badge-live { display: inline-flex; align-items: center; gap: 8px; font-size: .76rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ok) }
+.ui-badge-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: ui-halo 2s var(--ease-out) infinite }
+@keyframes ui-halo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent) } 80%, 100% { box-shadow: 0 0 0 9px transparent } }
+
+.ui-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; font-size: .76rem; font-weight: 700; color: var(--primary-ink); background: color-mix(in srgb, var(--primary-2) 12%, transparent); transition: background-color var(--d-base), transform var(--d-base) var(--ease-out) }
+.ui-tag:hover { background: color-mix(in srgb, var(--primary-2) 22%, transparent); transform: translateY(-1px) }
+
+/* ==========================================================
+   7 · BACKGROUNDS + PATTERNS
+   ========================================================== */
+
+/* aurora: three large radial blobs drifting slowly (transform only) over a faded dot grid */
+.ui-aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none }
+.ui-aurora--fixed { position: fixed }
+.ui-aurora:not(.ui-aurora--fixed) { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%); mask-image: linear-gradient(180deg, #000 55%, transparent 98%) }
+.ui-aurora::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, color-mix(in srgb, var(--ink) 14%, transparent) 33px 34px);
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 28%, #000 15%, transparent 75%); mask-image: radial-gradient(75% 65% at 50% 28%, #000 15%, transparent 75%);
+}
+.ui-aurora i { position: absolute; width: 60vw; height: 60vw; max-width: 780px; max-height: 780px; border-radius: 50%; will-change: transform }
+.ui-aurora i:nth-child(1) { left: -14%; top: -34%; background: radial-gradient(circle, var(--aur-1), transparent 62%); animation: ui-drift-a 18s ease-in-out infinite alternate }
+.ui-aurora i:nth-child(2) { right: -12%; top: -24%; background: radial-gradient(circle, var(--aur-2), transparent 62%); animation: ui-drift-b 22s ease-in-out infinite alternate }
+.ui-aurora i:nth-child(3) { left: 28%; bottom: -50%; background: radial-gradient(circle, var(--aur-3), transparent 62%); animation: ui-drift-c 26s ease-in-out infinite alternate }
+@keyframes ui-drift-a { to { transform: translate3d(14vw, 8vh, 0) scale(1.15) } }
+@keyframes ui-drift-b { to { transform: translate3d(-12vw, 10vh, 0) scale(1.1) } }
+@keyframes ui-drift-c { to { transform: translate3d(-8vw, -9vh, 0) scale(1.2) } }
+
+/* floating geometric accents (decorative; place inside a positioned container) */
+.ui-geo { position: absolute; pointer-events: none; z-index: 1 }
+.ui-geo--ring { width: 58px; height: 58px; border-radius: 50%; border: 2.5px solid var(--gold); animation: ui-float 8s ease-in-out infinite }
+.ui-geo--sq { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--gold)); opacity: .9; animation: ui-orbit 12s ease-in-out infinite }
+@keyframes ui-orbit { 50% { transform: translateY(-14px) rotate(135deg) } to { transform: rotate(45deg) } }
+
+/* ==========================================================
+   8 · HERO + SECTION EFFECTS
+   ========================================================== */
+
+/* headline reveal: wrap each word in <span class="w" style="--i:n"> */
+.ui-words .w { display: inline-block; opacity: 0; transform: translateY(.55em); filter: blur(6px); animation: ui-word .8s var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 75ms + 120ms) }
+@keyframes ui-word { to { opacity: 1; transform: none; filter: blur(0) } }
+
+/* marquee / logo scroller: two identical groups, track slides by exactly one group */
+.ui-marquee { position: relative; overflow: hidden; padding-block: 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) }
+.ui-marquee__track { display: flex; width: max-content; animation: ui-marquee 50s linear infinite }
+.ui-marquee:hover .ui-marquee__track { animation-play-state: paused }
+.ui-marquee__group { display: flex; flex: 0 0 auto; gap: 14px; padding-inline-end: 14px }
+@keyframes ui-marquee { to { transform: translateX(-50%) } }
+.ui-chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-1); font-size: .92rem; font-weight: 700; color: var(--ink); white-space: nowrap; transition: transform var(--d-base) var(--ease-out), border-color var(--d-base) }
+.ui-chip:hover { transform: translateY(-2px); border-color: var(--line-2) }
+.ui-chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--tone-a, var(--primary-2)) }
+
+/* oversized gradient numeral for the 404 page */
+.ui-404 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(7rem, 26vw, 15rem); line-height: .9; letter-spacing: -.05em; margin: 18px 0 0; user-select: none; color: transparent; background: linear-gradient(120deg, var(--ring-1), var(--ring-2) 55%, var(--ring-3)); -webkit-background-clip: text; background-clip: text; animation: ui-float 6s ease-in-out infinite }
+
+/* ==========================================================
+   reduced motion: keep every layout, drop the movement
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ui-aurora i, .ui-geo, .ui-404, .ui-marquee__track { animation: none }
+  .ui-words .w { animation: none; opacity: 1; transform: none; filter: none }
+  .ui-progress i { animation: none; width: 100%; inset-inline-start: 0 }
+  .ui-tilt.ui-tilt, .ui-tilt.ui-tilt:hover { transform: none }
+  .btn.ui-magnetic:hover { transform: none }
+  .ui-ripple-dot { display: none }
+  .seatbar i, .core .meter i, .bar-fill { animation: none }
+}
+@media (hover: none) { .btn.ui-magnetic:hover { transform: none } }

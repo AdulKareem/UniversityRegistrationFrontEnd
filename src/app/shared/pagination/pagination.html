@@ -1,0 +1,20 @@
+@if (pageCount() > 1) {
+  <div class="pager">
+    <nav aria-label="Pagination">
+      <button class="pg" type="button" [disabled]="page() === 1" (click)="go(page() - 1)" aria-label="Previous page">
+        <app-icon name="chevron-left" />
+      </button>
+      @for (it of items(); track $index) {
+        @if (it === null) {
+          <span class="pg gap" aria-hidden="true">…</span>
+        } @else {
+          <button class="pg" type="button" [class.on]="it === page()" [attr.aria-current]="it === page() ? 'page' : null" [attr.aria-label]="'Page ' + it" (click)="go(it)">{{ it }}</button>
+        }
+      }
+      <button class="pg" type="button" [disabled]="page() === pageCount()" (click)="go(page() + 1)" aria-label="Next page">
+        <app-icon name="chevron-right" />
+      </button>
+    </nav>
+    <p class="count" aria-live="polite">Showing {{ from() }}–{{ to() }} of {{ total() }} {{ label() }}</p>
+  </div>
+}

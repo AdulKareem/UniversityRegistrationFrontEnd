@@ -10,19 +10,14 @@
   <form class="plate" style="margin-bottom: 24px" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <h3>{{ editing() ? 'Edit department' : 'New department' }}</h3>
     <div class="fgrid mt">
-      <div class="fgroup">
+      <div class="fgroup full">
         <label class="flabel" for="d-name">Name</label>
-        <input id="d-name" class="field" type="text" formControlName="name" [class.invalid]="invalid('name')" />
-        @if (invalid('name')) { <span class="ferr">Enter the department name.</span> }
-      </div>
-      <div class="fgroup">
-        <label class="flabel" for="d-desc">Description</label>
-        <input id="d-desc" class="field" type="text" formControlName="description" [class.invalid]="invalid('description')" />
-        @if (invalid('description')) { <span class="ferr">Add a short description.</span> }
+        <input id="d-name" class="field" type="text" formControlName="departmentname" [class.invalid]="invalid('departmentname')" />
+        @if (invalid('departmentname')) { <span class="ferr">Enter the department name (2 to 100 characters).</span> }
       </div>
     </div>
     <div class="factions">
-      <button class="btn solid" type="submit">Save</button>
+      <button class="btn solid" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save' }}</button>
       <button class="btn" type="button" (click)="close()">Cancel</button>
     </div>
   </form>
@@ -30,13 +25,12 @@
 
 <div class="tplate rv">
   <table class="tbl">
-    <thead><tr><th>Name</th><th>Description</th><th>Courses</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <thead><tr><th>Name</th><th>Courses</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
-      @for (d of departmentService.departments(); track d.id) {
+      @for (d of departmentService.departments(); track d.departmentid) {
         <tr>
-          <td><b>{{ d.name }}</b></td>
-          <td class="muted">{{ d.description }}</td>
-          <td>{{ count(d.id) }}</td>
+          <td><b>{{ d.departmentname }}</b></td>
+          <td>{{ count(d) }}</td>
           <td>
             <div class="acts-cell">
               <button class="btn small" type="button" (click)="openEdit(d)">Edit</button>
@@ -45,7 +39,7 @@
           </td>
         </tr>
       } @empty {
-        <tr><td colspan="4" class="tbl-empty">No departments yet.</td></tr>
+        <tr><td colspan="3" class="tbl-empty">No departments yet.</td></tr>
       }
     </tbody>
   </table>
