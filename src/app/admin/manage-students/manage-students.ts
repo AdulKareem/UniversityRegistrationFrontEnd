@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { apiError } from '../../core/config/api';
 import { Student } from '../../core/models/models';
@@ -22,6 +23,7 @@ export class ManageStudents implements OnInit {
 
   readonly q = signal('');
   readonly editing = signal<number | null>(null);
+  readonly formOpen = signal(false);
   readonly submitted = signal(false);
   readonly saving = signal(false);
 
@@ -49,34 +51,44 @@ export class ManageStudents implements OnInit {
     return c.invalid && (c.touched || this.submitted());
   }
 
+  openNew() {
+    this.editing.set(null);
+    this.submitted.set(false);
+    this.form.reset({ fullname: '', universityid: '', email: '', departmentid: 0 });
+    this.formOpen.set(true);
+  }
+
   openEdit(s: Student) {
     this.editing.set(s.studentid);
     this.submitted.set(false);
     this.form.reset({ fullname: s.fullname, universityid: s.universityid, email: s.email, departmentid: s.departmentid });
+    this.formOpen.set(true);
   }
 
   close() {
     this.editing.set(null);
+    this.formOpen.set(false);
   }
 
   save() {
     this.submitted.set(true);
-    const id = this.editing();
-    if (id === null) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+    const id = this.editing();
+    const value = this.form.getRawValue();
     this.saving.set(true);
-    this.studentService.update(id, this.form.getRawValue()).subscribe({
+    const request: Observable<unknown> = id !== null ? this.studentService.update(id, value) : this.studentService.create(value);
+    request.subscribe({
       next: () => {
         this.saving.set(false);
-        this.toast.success('Student updated.');
+        this.toast.success(id !== null ? 'Student updated.' : 'Student added.');
         this.close();
       },
       error: (err) => {
         this.saving.set(false);
-        this.toast.error(apiError(err, 'Could not update the student.'));
+        this.toast.error(apiError(err, 'Could not save the student.'));
       },
     });
   }

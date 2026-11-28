@@ -39,10 +39,12 @@ export class CourseDetails {
     { initialValue: undefined },
   );
 
-  /** Meeting times of all sections of this course (empty if the API has none). */
+  readonly sections = computed(() => this.sectionService.forCourse(this.id()));
+
+  /** Meeting times of all sections of this course (empty when none are defined). */
   private schedules = toSignal(
-    toObservable(this.id).pipe(
-      switchMap((id) => this.sectionService.schedulesForCourse(id).pipe(catchError(() => of([] as SectionSchedule[])))),
+    toObservable(this.sections).pipe(
+      switchMap((list) => this.sectionService.schedulesForSections(list.map((s) => s.sectionid))),
     ),
     { initialValue: [] as SectionSchedule[] },
   );
@@ -51,8 +53,6 @@ export class CourseDetails {
     const c = this.course();
     return c ? (c.departmentname ?? this.departments.nameOf(c.departmentid)) : '';
   });
-
-  readonly sections = computed(() => this.sectionService.forCourse(this.id()));
 
   // display-only summaries for the hero and the sticky enroll card
   readonly look = computed(() => departmentStyle(this.course()?.departmentid ?? 0));

@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import { API_URL } from '../config/api';
 import { Section, SectionInput, SectionSchedule, SectionScheduleInput } from '../models/models';
 
@@ -36,9 +36,17 @@ export class SectionService {
     return this.sections().filter((s) => s.courseid === courseId);
   }
 
-  /** Meeting times of every section of a course (SECTIONSCHEDULE_PACKAGE.GetSchedulesByCourse). */
-  schedulesForCourse(courseId: number) {
-    return this.http.get<SectionSchedule[]>(`${API_URL}/SectionSchedules/course/${courseId}`);
+  /** Meeting times of one section: GET api/SectionSchedules/section/{sectionId}. */
+  schedulesForSection(sectionId: number): Observable<SectionSchedule[]> {
+    return this.http.get<SectionSchedule[]>(`${API_URL}/SectionSchedules/section/${sectionId}`);
+  }
+
+  /** Meeting times of several sections (one request per section, merged). A failing section yields no times. */
+  schedulesForSections(sectionIds: number[]): Observable<SectionSchedule[]> {
+    if (!sectionIds.length) return of([]);
+    return forkJoin(
+      sectionIds.map((id) => this.schedulesForSection(id).pipe(catchError(() => of([] as SectionSchedule[])))),
+    ).pipe(map((lists) => lists.flat()));
   }
 
   createSchedule(value: SectionScheduleInput) {

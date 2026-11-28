@@ -4,41 +4,7 @@ import { tap } from 'rxjs';
 import { API_URL } from '../config/api';
 import { Instructor, InstructorInput } from '../models/models';
 
-/**
- * Instructors: read (used by the section form too) plus create / update / delete
- * for the admin page. Same pattern as DepartmentService and CourseService.
- */
-/** Reads the first key that exists, ignoring upper / lower case (Oracle may send FULLNAME). */
-function pick(raw: Record<string, unknown>, ...names: string[]): unknown {
-  const keys = Object.keys(raw);
-  for (const name of names) {
-    const key = keys.find((k) => k.toLowerCase() === name);
-    if (key !== undefined && raw[key] != null) return raw[key];
-  }
-  return undefined;
-}
-
-/**
- * ONE place that maps the API's JSON to the Instructor model.
- * If your API uses another field name, add it to the list for that field.
- */
-function toInstructor(raw: Record<string, unknown>): Instructor {
-  // EF can send the department as a nested object (department: { departmentname }) instead of a text field
-  const dept = pick(raw, 'department');
-  const deptName =
-    pick(raw, 'departmentname') ??
-    (dept && typeof dept === 'object' ? pick(dept as Record<string, unknown>, 'departmentname') : undefined);
-  const sections = pick(raw, 'sections');
-  return {
-    instructorid: Number(pick(raw, 'instructorid', 'id')),
-    fullname: String(pick(raw, 'fullname', 'instructorname', 'name', 'full_name') ?? ''),
-    email: String(pick(raw, 'email', 'instructoremail') ?? ''),
-    departmentid: Number(pick(raw, 'departmentid', 'deptid')),
-    departmentname: typeof deptName === 'string' ? deptName : undefined,
-    sectioncount: Array.isArray(sections) ? sections.length : undefined,
-  };
-}
-
+/** Instructors: read (also used by the section form) plus create / update / delete for the admin page. */
 @Injectable({ providedIn: 'root' })
 export class InstructorService {
   private http = inject(HttpClient);
@@ -51,9 +17,9 @@ export class InstructorService {
   loadInstructors() {
     this.loading.set(true);
     this.error.set(null);
-    this.http.get<Record<string, unknown>[]>(this.apiUrl).subscribe({
+    this.http.get<Instructor[]>(this.apiUrl).subscribe({
       next: (list) => {
-        this.instructors.set(list.map(toInstructor));
+        this.instructors.set(list);
         this.loading.set(false);
       },
       error: () => {

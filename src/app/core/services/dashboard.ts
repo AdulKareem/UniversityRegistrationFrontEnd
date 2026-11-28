@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { CourseService } from './course';
 import { DepartmentService } from './department';
+import { InstructorService } from './instructor';
 import { RegistrationService } from './registration';
 import { SectionService } from './section';
 import { StudentService } from './student';
@@ -10,12 +11,19 @@ import { DashboardSummary, DepartmentRegistrations } from '../models/models';
 export class DashboardService {
   private courses = inject(CourseService);
   private departments = inject(DepartmentService);
+  private instructors = inject(InstructorService);
   private sections = inject(SectionService);
   private students = inject(StudentService);
   private registrations = inject(RegistrationService);
 
   readonly error = computed(
-    () => this.courses.error() ?? this.students.error() ?? this.sections.error() ?? this.registrations.error(),
+    () =>
+      this.courses.error() ??
+      this.students.error() ??
+      this.sections.error() ??
+      this.registrations.error() ??
+      this.departments.error() ??
+      this.instructors.error(),
   );
 
   readonly summary = computed<DashboardSummary>(() => {
@@ -29,7 +37,7 @@ export class DashboardService {
       sectionswithavailableseats: sections.length - full,
       fullsections: full,
       totaldepartments: this.departments.departments().length,
-      totalinstructors: 0,
+      totalinstructors: this.instructors.instructors().length,
     };
   });
 
@@ -52,5 +60,6 @@ export class DashboardService {
     this.sections.loadSections();
     this.registrations.loadAll();
     this.departments.loadDepartments();
+    this.instructors.loadInstructors();
   }
 }

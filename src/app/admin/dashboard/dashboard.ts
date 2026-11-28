@@ -23,7 +23,7 @@ export class Dashboard implements OnInit {
     }));
   });
 
- ngOnInit() {
-  this.dashboard.load();
-}
+  ngOnInit() {
+    this.dashboard.load();
+  }
 }

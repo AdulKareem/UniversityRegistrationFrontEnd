@@ -69,9 +69,9 @@ export class ManageSections implements OnInit {
     const s = this.scheduleFor();
     if (!s) return;
     this.sectionService
-      .schedulesForCourse(s.courseid)
+      .schedulesForSection(s.sectionid)
       .pipe(catchError(() => of([] as SectionSchedule[])))
-      .subscribe((list) => this.schedules.set(list.filter((x) => Number(x.sectionid) === s.sectionid)));
+      .subscribe((list) => this.schedules.set(list));
   }
 
   timesInvalid() {
