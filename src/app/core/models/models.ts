@@ -1,57 +1,63 @@
 /**
- * Models mirror the database columns / Web API JSON (lower-case column names).
- * Source of truth: 01_tables.sql and the cursors returned by 03_packages.sql.
+ * Models mirror the Web API contract and the database.
+ * Sources of truth: 01_tables.sql (columns), 03_packages.sql (cursor columns) and the
+ * API models (model_API.txt). All property names are lower-case: the API sends
+ * Courseid / courseid / COURSEID depending on its serializer, and json-keys-interceptor
+ * lower-cases every response key once, so the whole app can rely on this single spelling.
  */
 
+// ---------- Departments ----------
 export interface Department {
   departmentid: number;
   departmentname: string;
-  coursecount?: number; // GetAllDepartments
+  coursecount?: number; // DEPARTMENT_PACKAGE.GetAllDepartments only
 }
 export type DepartmentInput = Pick<Department, 'departmentname'>;
 
+// ---------- Courses ----------
 export interface Course {
   courseid: number;
   coursecode: string;
   coursename: string;
   coursedescription?: string | null;
   credithours: number; // 1..6
-  isfeatured: number; // 0 or 1 (NUMBER(1), not boolean)
+  isfeatured: number | null; // NUMBER(1): 0 or 1 (API type: int?)
   departmentid: number;
-  departmentname?: string; // returned by the course cursors (join)
+  departmentname?: string; // join column returned by the COURSE_PACKAGE cursors
 }
 export type CourseInput = Omit<Course, 'courseid' | 'departmentname'>;
 
+// ---------- Instructors ----------
 export interface Instructor {
   instructorid: number;
   fullname: string;
   email: string;
   departmentid: number;
-  departmentname?: string;
-  sectioncount?: number; // taken from the Sections list when the API includes it
+  departmentname?: string; // join column returned by the INSTRUCTOR_PACKAGE cursors
 }
-
 export type InstructorInput = Omit<Instructor, 'instructorid' | 'departmentname'>;
 
+// ---------- Students ----------
 export interface Student {
   studentid: number;
   universityid: string;
   fullname: string;
   email: string;
   departmentid: number; // the student's major
-  major?: string; // DEPARTMENTNAME AS MAJOR
+  major?: string; // DEPARTMENTNAME AS MAJOR (STUDENT_PACKAGE cursors)
 }
 export type StudentInput = Omit<Student, 'studentid' | 'major'>;
 
+// ---------- Sections ----------
 export type SectionStatus = 'Available' | 'Full';
 
 export interface Section {
   sectionid: number;
-  sectionnumber: number;
-  capacity: number;
+  sectionnumber: number; // API type: byte
+  capacity: number; // API type: byte
   courseid: number;
   instructorid: number;
-  // computed / joined by SECTION_PACKAGE
+  // join / computed columns returned by SECTION_PACKAGE
   coursecode?: string;
   coursename?: string;
   credithours?: number;
@@ -62,20 +68,20 @@ export interface Section {
 }
 export type SectionInput = Pick<Section, 'sectionnumber' | 'capacity' | 'courseid' | 'instructorid'>;
 
+// ---------- Section schedules ----------
 export type DayOfWeek = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
 
 export interface SectionSchedule {
   scheduleid: number;
   sectionid: number;
-  sectionnumber?: number;
   dayofweek: DayOfWeek;
   starttime: string; // 'HH:MM'
   endtime: string; // 'HH:MM'
   roomnumber: string;
 }
+export type SectionScheduleInput = Omit<SectionSchedule, 'scheduleid'>;
 
-export type SectionScheduleInput = Pick<SectionSchedule, 'sectionid' | 'dayofweek' | 'starttime' | 'endtime' | 'roomnumber'>;
-
+// ---------- Registrations ----------
 export type RegistrationStatus = 'Registered' | 'Cancelled';
 
 export interface Registration {
@@ -99,6 +105,7 @@ export interface RegistrationRequest {
   sectionid: number;
 }
 
+// ---------- Dashboard (computed on the client) ----------
 export interface DashboardSummary {
   totalstudents: number;
   totalcourses: number;
@@ -116,19 +123,23 @@ export interface DepartmentRegistrations {
   registrationcount: number;
 }
 
+// ---------- Authentication (POST api/User/login) ----------
+export interface LoginRequest {
+  usernameOrEmail: string;
+  password: string;
+}
+
+/** The signed-in user. PASSWORDHASH is never kept on the client. */
 export interface AuthUser {
   userid: number;
   fullname: string;
   username: string;
   email: string;
+  roleid?: number;
   rolename: string;
 }
+
 export interface LoginResponse {
   token: string;
   user: AuthUser;
-}
-
-export interface Result {
-  ok: boolean;
-  message: string;
 }

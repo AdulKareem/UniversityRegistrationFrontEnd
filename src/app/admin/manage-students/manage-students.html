@@ -3,12 +3,15 @@
     <h2 style="font-size: 1.8rem; font-weight: 400; margin: 0">Students</h2>
     <p class="muted" style="margin: 4px 0 0">{{ rows().length }} of {{ studentService.students().length }} students</p>
   </div>
-  <input class="field" style="width: 260px" type="search" placeholder="Name, ID or email" aria-label="Search students" [value]="q()" (input)="q.set($any($event.target).value)" />
+  <div class="row">
+    <input class="field" style="width: 260px" type="search" placeholder="Name, ID or email" aria-label="Search students" [value]="q()" (input)="q.set($any($event.target).value)" />
+    <button class="btn solid" type="button" (click)="openNew()">Add student</button>
+  </div>
 </div>
 
-@if (editing() !== null) {
+@if (formOpen()) {
   <form class="plate" style="margin-bottom: 24px" [formGroup]="form" (ngSubmit)="save()" novalidate>
-    <h3>Edit student</h3>
+    <h3>{{ editing() !== null ? 'Edit student' : 'New student' }}</h3>
     <div class="fgrid mt">
       <div class="fgroup">
         <label class="flabel" for="st-name">Full name</label>
@@ -35,7 +38,7 @@
       </div>
     </div>
     <div class="factions">
-      <button class="btn solid" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save changes' }}</button>
+      <button class="btn solid" type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : editing() !== null ? 'Save changes' : 'Add student' }}</button>
       <button class="btn" type="button" (click)="close()">Cancel</button>
     </div>
   </form>

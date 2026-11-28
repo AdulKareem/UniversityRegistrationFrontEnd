@@ -69,11 +69,7 @@ export class ManageInstructors implements OnInit {
   }
 
   sectionCount(i: Instructor) {
-    if (i.sectioncount !== undefined) return i.sectioncount;
-    // by id, or by name when the sections API only sends INSTRUCTORNAME
-    return this.sectionService
-      .sections()
-      .filter((s) => (s.instructorid != null ? s.instructorid === i.instructorid : s.instructorname === i.fullname)).length;
+    return this.sectionService.sections().filter((s) => s.instructorid === i.instructorid).length;
   }
 
   invalid(name: 'fullname' | 'email' | 'departmentid') {

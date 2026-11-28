@@ -32,6 +32,12 @@ export class Login {
     password: ['', Validators.required],
   });
 
+  constructor() {
+    if (this.route.snapshot.queryParamMap.has('expired')) {
+      this.error.set('Your session has expired. Please sign in again.');
+    }
+  }
+
   invalid(name: 'username' | 'password') {
     const c = this.form.controls[name];
     return c.invalid && (c.touched || this.submitted());
@@ -49,13 +55,19 @@ export class Login {
     this.auth.login(username, password).subscribe({
       next: () => {
         this.busy.set(false);
+        if (!this.auth.isAdmin()) {
+          // valid account, but not an administrator: do not keep the session
+          this.auth.clearSession();
+          this.error.set('This account does not have administrator access.');
+          return;
+        }
         this.toast.success('Signed in successfully.');
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
         this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/admin') ? returnUrl : '/admin');
       },
-      error: (err) => {
+      error: (err: unknown) => {
         this.busy.set(false);
-        this.error.set(apiError(err, 'Invalid username or password.'));
+        this.error.set(err instanceof Error ? err.message : apiError(err, 'Invalid username or password.'));
       },
     });
   }

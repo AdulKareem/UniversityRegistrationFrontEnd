@@ -51,21 +51,15 @@ export class StudentService {
     }
   }
 
-// // Load the list of students for the admin page.
-  private normalize(raw: any): Student {
-  const lower: any = {};
-  for (const key of Object.keys(raw)) lower[key.toLowerCase()] = raw[key];
-  return lower as Student;
-}
-// // Load the list of students for the admin page.
+  /** Admin: load the list of students. */
   loadStudents() {
     this.loading.set(true);
     this.error.set(null);
     this.http.get<Student[]>(this.apiUrl).subscribe({
-     next: (list) => {
-  this.students.set(list.map((s) => this.normalize(s)));
-  this.loading.set(false);
-},
+      next: (list) => {
+        this.students.set(list);
+        this.loading.set(false);
+      },
       error: () => {
         this.error.set('Could not load students. Make sure the API is running.');
         this.loading.set(false);
@@ -78,9 +72,14 @@ export class StudentService {
     return this.http.get<Student>(`${this.apiUrl}/university/${encodeURIComponent(universityId.trim())}`);
   }
 
-  /** Self-registration (STUDENT_PACKAGE.AddStudent). */
+  /** Self-registration on the public site (STUDENT_PACKAGE.AddStudent); the new student becomes the current one. */
   register(value: StudentInput) {
     return this.http.post<Student>(this.apiUrl, value).pipe(tap((s) => this.setCurrent(s)));
+  }
+
+  /** Admin: add a student without touching the public site's current student. */
+  create(value: StudentInput) {
+    return this.http.post<Student>(this.apiUrl, value).pipe(tap(() => this.loadStudents()));
   }
 
   update(id: number, value: StudentInput) {

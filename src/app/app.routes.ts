@@ -1,19 +1,19 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth-guard';
+import { adminGuard } from './core/guards/auth-guard';
 import { guestGuard } from './core/guards/guest-guard';
 
 export const routes: Routes = [
   // ===== Admin (no public navbar) =====
   {
-      path: 'admin/login',
-  canActivate: [guestGuard],
-  title: 'Admin login',
-  loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+    path: 'admin/login',
+    canActivate: [guestGuard],
+    title: 'Admin login',
+    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
   },
   {
- 
     path: 'admin',
-    // canActivate: [authGuard],
+    canActivate: [adminGuard],
+    canActivateChild: [adminGuard],
     loadComponent: () => import('./admin/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },

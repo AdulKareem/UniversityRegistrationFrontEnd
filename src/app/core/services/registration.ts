@@ -11,7 +11,7 @@ import { Registration, RegistrationRequest } from '../models/models';
 @Injectable({ providedIn: 'root' })
 export class RegistrationService {
   private http = inject(HttpClient);
-  private apiUrl = `${API_URL}/Registration`;
+  private apiUrl = `${API_URL}/Registrations`;
 
   readonly registrations = signal<Registration[]>([]);
   readonly loading = signal(false);
@@ -27,12 +27,13 @@ export class RegistrationService {
 
   /** Public: the registrations of one student. */
   loadForStudent(studentId: number) {
-    this.fetch(`${this.apiUrl}/student/${studentId}`);
+    this.fetch(`${this.apiUrl}/Student/${studentId}`);
   }
 
   private fetch(url: string) {
     this.loading.set(true);
     this.error.set(null);
+    this.registrations.set([]); // the admin list and one student's list share this signal: never show the other's rows
     this.http.get<Registration[]>(url).subscribe({
       next: (list) => {
         this.registrations.set(list);
