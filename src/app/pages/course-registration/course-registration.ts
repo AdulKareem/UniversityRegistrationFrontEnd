@@ -60,7 +60,7 @@ export class CourseRegistration {
       },
       error: (err) => {
         this.busy.set(false);
-        const message = apiError(err, 'Could not complete the registration.');
+        const message = apiError(err, 'Unable to register for this course. Please try again later.');
         this.error.set(message);
         this.toast.error(message);
       },

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { apiError } from '../../core/config/api';
 import { ConfirmService } from '../../core/services/confirm';
@@ -28,14 +28,15 @@ export class MyCourses {
   readonly activeCredits = computed(() =>
     this.rows()
       .filter((r) => r.registrationstatus === 'Registered')
-      .reduce((sum, r) => sum + r.credithours, 0),
+      .reduce((sum, r) => sum + (r.credithours ?? 0), 0),
   );
 
   constructor() {
     // load the registrations whenever the current student becomes known
     effect(() => {
       const id = this.students.currentId();
-      if (id) this.registrationService.loadForStudent(id);
+      // untracked: only currentId may re-run this effect, not signals read while loading
+      if (id) untracked(() => this.registrationService.loadForStudent(id));
     });
   }
 
@@ -57,7 +58,7 @@ export class MyCourses {
 
   switchStudent() {
     this.students.setCurrent(null);
-    this.registrationService.registrations.set([]);
+    this.registrationService.clear();
     this.expanded.set(null);
   }
 

@@ -24,7 +24,7 @@ export class Navbar implements OnInit, OnDestroy {
   readonly open = signal(false);
   /** true while a lazy route is loading: drives the thin progress bar */
   readonly routing = signal(false);
-
+// this.router.navigate(['/courses'], { skipLocationChange: true });
   ngOnInit() {
     this.onScroll();
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((e) => {

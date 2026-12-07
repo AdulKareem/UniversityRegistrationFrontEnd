@@ -1,24 +1,49 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import { API_URL } from '../config/api';
 import { Section, SectionInput, SectionSchedule, SectionScheduleInput } from '../models/models';
+import { CourseService } from './course';
+import { InstructorService } from './instructor';
 
 @Injectable({ providedIn: 'root' })
 export class SectionService {
   private http = inject(HttpClient);
+  private courseService = inject(CourseService);
+  private instructorService = inject(InstructorService);
   private apiUrl = `${API_URL}/Sections`;
 
-  readonly sections = signal<Section[]>([]);
+  private rawSections = signal<Section[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
+  /** Sections joined with course and instructor names. */
+  readonly sections = computed<Section[]>(() => {
+    const courses = this.courseService.courses();
+    const instructors = this.instructorService.instructors();
+
+    return this.rawSections().map((s) => {
+      const course = courses.find((c) => c.courseid === s.courseid);
+      const instructor = instructors.find((i) => i.instructorid === s.instructorid);
+      return {
+        ...s,
+        coursecode: course?.coursecode ?? s.coursecode,
+        coursename: course?.coursename ?? s.coursename,
+        instructorname: instructor?.fullname ?? s.instructorname,
+      };
+    });
+  });
+
   loadSections() {
+    // names come from these two lists, so load them for any page that shows sections
+    this.courseService.loadCourses();
+    this.instructorService.loadInstructors();
+
     this.loading.set(true);
     this.error.set(null);
     this.http.get<Section[]>(this.apiUrl).subscribe({
       next: (list) => {
-        this.sections.set(list);
+        this.rawSections.set(list);
         this.loading.set(false);
       },
       error: () => {
@@ -79,6 +104,6 @@ export class SectionService {
   deleteSection(id: number) {
     return this.http
       .delete<void>(`${this.apiUrl}/${id}`)
-      .pipe(tap(() => this.sections.update((l) => l.filter((s) => s.sectionid !== id))));
+      .pipe(tap(() => this.rawSections.update((l) => l.filter((s) => s.sectionid !== id))));
   }
 }
