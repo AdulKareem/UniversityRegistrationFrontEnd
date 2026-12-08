@@ -33,7 +33,7 @@
             <input id="uid" class="field" placeholder=" " type="text" formControlName="universityid" [class.invalid]="invalid('universityid')" />
             @if (invalid('universityid')) { <span class="ferr">Enter your university ID (max 20 characters).</span> }
           </div>
-          <div class="fgroup ui-float">
+          <div class="fgroup  ui-float">
             <label class="flabel" for="email">Email</label>
             <input id="email" class="field" placeholder=" " type="email" formControlName="email" autocomplete="email" [class.invalid]="invalid('email')" />
             @if (invalid('email')) { <span class="ferr">Enter a valid email address.</span> }
